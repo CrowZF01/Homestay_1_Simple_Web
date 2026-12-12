@@ -11,410 +11,278 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/main.css" />
   </head>
 
   <body>
-    <!-- Navbar -->
+    <!-- Header -->
     <header class="site-header">
       <div class="container nav-container">
-        <a href="index.html" class="brand-logo">Acrolia Homestay</a>
+        <a href="index.html" class="brand-logo" aria-label="Acrolia Homestay home">
+          <span class="brand-name">Acrolia</span>
+          <span class="brand-place">Homestay · Malioboro</span>
+        </a>
 
         <ul class="nav-links" id="navLinks">
           <li><a href="index.html" class="nav-link active">Home</a></li>
+          <li><a href="#the-house" class="nav-link">The House</a></li>
           <li><a href="pages/gallery.html" class="nav-link">Gallery</a></li>
-          <li><a href="pages/about.html" class="nav-link">About</a></li>
+          <li><a href="pages/about.html" class="nav-link">About &amp; Contact</a></li>
         </ul>
 
         <div class="nav-actions">
-          <a href="pages/about.html" class="btn-contact">Contact</a>
-
-          <button
-            class="mobile-toggle"
-            id="mobileToggle"
-            aria-label="Toggle navigation menu"
+          <a
+            href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20homestay%20availability"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-contact"
+            >Check availability</a
           >
-            <span class="grid-square"></span>
-            <span class="grid-square"></span>
-            <span class="grid-square"></span>
-            <span class="grid-square"></span>
+          <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+            <span></span>
+            <span></span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero-section">
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <div class="hero-badge">
-            <span>📍 Malioboro Area &bull; 1-Min Walk to Malioboro</span>
-          </div>
-          <h1 class="hero-title">
-            Homestay
-            <em>Area Malioboro</em>
-          </h1>
-          <p class="hero-subtitle">
-            Comfortable homestay for 6-8 guests in the heart of Jogja. Enjoy
-            complete amenities including AC, Water Heater, Smart TV, PS3,
-            Karaoke, and Mini GYM.
-          </p>
-
-          <!-- Quick Feature Chips -->
-          <div class="hero-chips">
-            <span class="chip">👥 6-8 Guests</span>
-            <span class="chip">🛏️ 3 AC Bedrooms</span>
-            <span class="chip">🛋️ AC Living Room</span>
-            <span class="chip">🚿 2 Bathrooms (Hot Water)</span>
-            <span class="chip">🎮 PS3 & Karaoke</span>
-            <span class="chip">☕ Free Coffee, Tea & Snacks</span>
-          </div>
-
-          <div class="hero-cta-group">
-            <a
-              href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20homestay%20availability"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-primary btn-wa"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="currentColor"
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-content">
+            <span class="eyebrow reveal">Ketandan · Yogyakarta</span>
+            <h1 class="display hero-title reveal delay-1">
+              A family home, <em>one minute</em> from Malioboro.
+            </h1>
+            <p class="lead hero-lead reveal delay-2">
+              Three air-conditioned bedrooms, a shared living room and a full kitchen for groups of six to eight,
+              tucked behind Malioboro Street and Beringharjo Market.
+            </p>
+            <div class="hero-actions reveal delay-3">
+              <a
+                href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20homestay%20availability"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
               >
-                <path
-                  d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
-                />
-              </svg>
-              Reserve via WhatsApp
-            </a>
-            <a href="pages/gallery.html" class="btn-secondary">
-              📷 View Photo Gallery
-            </a>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" /></svg>
+                Reserve on WhatsApp
+              </a>
+              <a href="pages/gallery.html" class="text-link">See all photos <span class="arrow">→</span></a>
+            </div>
           </div>
-        </div>
 
-        <!-- Hero Carousel Visual Showcase -->
-        <div class="hero-visual">
-          <div class="hero-glow"></div>
-          <div class="hero-carousel-wrapper">
-            <button
-              class="carousel-nav prev"
-              id="carouselPrev"
-              aria-label="Previous image"
-            >
-              ‹
-            </button>
-
+          <div class="hero-visual reveal delay-1">
+            <div class="photo-frame">
             <div class="hero-carousel" id="heroCarousel">
               <div class="carousel-item" data-index="0">
-                <img
-                  src="assets/home_8.webp"
-                  alt="Master Bedroom Space"
-                  draggable="false"
-                />
+                <img src="assets/home_26.webp" alt="Living room" draggable="false" />
               </div>
               <div class="carousel-item" data-index="1">
-                <img
-                  src="assets/home_23.webp"
-                  alt="Homestay Exterior View"
-                  draggable="false"
-                />
+                <img src="assets/home_8.webp" alt="Main bedroom" draggable="false" />
               </div>
               <div class="carousel-item" data-index="2">
-                <img
-                  src="assets/home_15.webp"
-                  alt="Dining & Kitchen Space"
-                  draggable="false"
-                />
+                <img src="assets/home_15.webp" alt="Kitchen and dining table" draggable="false" />
+              </div>
+              <div class="carousel-item" data-index="3">
+                <img src="assets/home_12.webp" alt="Garden courtyard" draggable="false" />
               </div>
             </div>
-
-            <button
-              class="carousel-nav next"
-              id="carouselNext"
-              aria-label="Next image"
-            >
-              ›
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Fasilitas & Keunggulan Section -->
-    <section class="features-section" id="fasilitas">
-      <div class="container">
-        <div class="spaces-header text-center reveal">
-          <span class="section-tag">Full Amenities</span>
-          <h2 class="spaces-title">Complete Comfort for Your Stay</h2>
-          <p class="spaces-subtitle">
-            Thoughtfully designed for family vacations or group stays of 6-8
-            guests
-          </p>
-        </div>
-
-        <div class="features-grid">
-          <!-- Card 1: Capacity & Bedrooms -->
-          <div class="feature-card reveal delay-1">
-            <div class="feature-icon">🛏️</div>
-            <h3>Capacity & Bedrooms</h3>
-            <ul class="feature-list">
-              <li>✓ Capacity for <strong>6–8 guests</strong></li>
-              <li>✓ <strong>3 Bedrooms</strong> fully air-conditioned</li>
-              <li>✓ Living room with <strong>AC</strong></li>
-            </ul>
-          </div>
-
-          <!-- Card 2: Kitchen & Bathrooms -->
-          <div class="feature-card reveal delay-2">
-            <div class="feature-icon">🍽️</div>
-            <h3>Kitchen & Bathrooms</h3>
-            <ul class="feature-list">
-              <li>✓ 2 Bathrooms with <strong>water heaters</strong></li>
-              <li>✓ Dining table & fully equipped kitchen</li>
-              <li>✓ Cookware & tableware ready to use</li>
-            </ul>
-          </div>
-
-          <!-- Card 3: Entertainment & Wellness -->
-          <div class="feature-card reveal delay-3">
-            <div class="feature-icon">🎮</div>
-            <h3>Entertainment & Wellness</h3>
-            <ul class="feature-list">
-              <li>✓ <strong>High-Speed WiFi</strong> & Smart TV</li>
-              <li>✓ Karaoke Set & <strong>PlayStation 3</strong></li>
-              <li>✓ Private <strong>Mini GYM</strong> area</li>
-            </ul>
-          </div>
-
-          <!-- Card 4: Services & Security -->
-          <div class="feature-card reveal delay-4">
-            <div class="feature-icon">🎁</div>
-            <h3>Services & Security</h3>
-            <ul class="feature-list">
-              <li>✓ <strong>FREE Tea, Coffee & Snacks</strong></li>
-              <li>✓ 24-Hour CCTV Surveillance</li>
-              <li>✓ Guaranteed clean & hygienic</li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- Keunggulan & Lokasi Highlight -->
-        <div class="advantages-banner reveal">
-          <div class="adv-header">
-            <h3>🌟 Why Choose Our Homestay?</h3>
-          </div>
-          <div class="adv-grid">
-            <div class="adv-item">
-              <span class="adv-icon">🚶</span>
-              <div>
-                <h4>1 Minute to Malioboro</h4>
-                <p>
-                  Prime location in central Jogja, just a 1-minute walk to
-                  Malioboro Street.
-                </p>
-              </div>
             </div>
-            <div class="adv-item">
-              <span class="adv-icon">🚗</span>
-              <div>
-                <h4>Easy Access</h4>
-                <p>
-                  Wide access road, easily reachable by cars and family
-                  vehicles.
-                </p>
-              </div>
-            </div>
-            <div class="adv-item">
-              <span class="adv-icon">📍</span>
-              <div>
-                <h4>Tourist & Culinary Hub</h4>
-                <p>
-                  Close to Tugu Station, Beringharjo Market, Keraton, and famous
-                  Jogja culinary spots.
-                </p>
+            <div class="hero-carousel-bar hero-carousel-wrapper">
+              <span class="hero-caption" id="heroCaption">Living room</span>
+              <span class="hero-counter" id="heroCounter">01 / 04</span>
+              <div class="hero-arrows">
+                <button class="arrow-btn" id="carouselPrev" aria-label="Previous photo">←</button>
+                <button class="arrow-btn" id="carouselNext" aria-label="Next photo">→</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Info Check-in & WhatsApp Booking Box -->
-        <div class="booking-notice-card reveal">
-          <div class="booking-notice-info">
-            <div class="time-badge-group">
-              <div class="time-badge">
-                <span>🕒 Check-In</span>
-                <strong>14:00 WIB</strong>
-              </div>
-              <div class="time-badge">
-                <span>🕚 Check-Out</span>
-                <strong>11:00 WIB</strong>
-              </div>
+        <!-- Key facts -->
+        <div class="container">
+          <dl class="facts reveal">
+            <div class="fact">
+              <dt>Guests</dt>
+              <dd>6–8</dd>
             </div>
-            <div class="booking-text">
-              <h3>Reservation & Availability Info</h3>
-              <p>
-                To inquire about available dates, or promo rates please contact
-                us via WhatsApp at <strong>+62 851-1975-3384</strong>.
-              </p>
+            <div class="fact">
+              <dt>Bedrooms</dt>
+              <dd>3, all with AC</dd>
+            </div>
+            <div class="fact">
+              <dt>Bathrooms</dt>
+              <dd>2, hot water</dd>
+            </div>
+            <div class="fact">
+              <dt>Check-in / out</dt>
+              <dd>14:00 / 11:00</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- The house: amenities -->
+      <section class="section" id="the-house">
+        <div class="container">
+          <div class="section-head">
+            <div class="reveal">
+              <span class="eyebrow">The house</span>
+              <h2 class="section-title">Everything a group needs, <em>under one roof</em>.</h2>
+            </div>
+            <p class="lead reveal delay-1">
+              Space for the whole group to cook, eat and unwind together after a day out in the city.
+              Everything below is included in your stay.
+            </p>
+          </div>
+
+          <div class="amenity-grid">
+            <div class="amenity-group reveal">
+              <span class="amenity-num">01</span>
+              <h3>Rooms</h3>
+              <ul>
+                <li>Three bedrooms, all air-conditioned</li>
+                <li>Air-conditioned living room</li>
+                <li>Sleeps six to eight guests</li>
+              </ul>
+            </div>
+            <div class="amenity-group reveal delay-1">
+              <span class="amenity-num">02</span>
+              <h3>Kitchen &amp; bath</h3>
+              <ul>
+                <li>Fully equipped kitchen</li>
+                <li>Dining table, cookware and tableware</li>
+                <li>Two bathrooms with water heaters</li>
+              </ul>
+            </div>
+            <div class="amenity-group reveal delay-2">
+              <span class="amenity-num">03</span>
+              <h3>Downtime</h3>
+              <ul>
+                <li>High-speed WiFi and Smart TV</li>
+                <li>Karaoke set and PlayStation 3</li>
+                <li>Private mini gym</li>
+              </ul>
+            </div>
+            <div class="amenity-group reveal delay-3">
+              <span class="amenity-num">04</span>
+              <h3>Included</h3>
+              <ul>
+                <li>Free tea, coffee and snacks</li>
+                <li>Cleaned before every stay</li>
+              </ul>
             </div>
           </div>
-          <div class="booking-notice-platforms">
-            <!-- WhatsApp -->
+        </div>
+      </section>
+
+      <!-- Inside the house: space switcher -->
+      <section class="section spaces">
+        <div class="container spaces-grid">
+          <div class="spaces-intro reveal">
+            <span class="eyebrow">Inside</span>
+            <h2 class="section-title">Take a look around.</h2>
+            <ul class="space-tabs" id="spaceTabs">
+              <li>
+                <button class="space-tab-btn active" data-img="assets/home_26.webp" data-label="Living room">
+                  <span class="space-tab-num">01</span> Living room
+                </button>
+              </li>
+              <li>
+                <button class="space-tab-btn" data-img="assets/home_8.webp" data-label="Bedroom">
+                  <span class="space-tab-num">02</span> Bedroom
+                </button>
+              </li>
+              <li>
+                <button class="space-tab-btn" data-img="assets/home_15.webp" data-label="Kitchen &amp; dining">
+                  <span class="space-tab-num">03</span> Kitchen &amp; dining
+                </button>
+              </li>
+              <li>
+                <button class="space-tab-btn" data-img="assets/home_12.webp" data-label="Garden">
+                  <span class="space-tab-num">04</span> Garden
+                </button>
+              </li>
+              <li>
+                <button class="space-tab-btn" data-img="assets/home_19.webp" data-label="Mini gym">
+                  <span class="space-tab-num">05</span> Mini gym
+                </button>
+              </li>
+            </ul>
+            <a href="pages/gallery.html" class="text-link">Open the full gallery <span class="arrow">→</span></a>
+          </div>
+
+          <figure class="space-figure reveal delay-1">
+            <div class="photo-frame">
+            <img
+              src="assets/home_26.webp"
+              alt="Living room"
+              id="spaceMainImage"
+              class="space-single-img"
+              draggable="false"
+            />
+            </div>
+            <figcaption id="spaceActiveBadge">Living room</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Location -->
+      <section class="section location">
+        <div class="container location-grid">
+          <div class="location-photo photo-frame reveal">
+            <img src="assets/home_24.webp" alt="Side terrace of the house" loading="lazy" draggable="false" />
+          </div>
+          <div class="location-content">
+            <span class="eyebrow reveal">Location</span>
+            <h2 class="section-title reveal delay-1">In the middle of old Jogja.</h2>
+            <p class="lead reveal delay-2">
+              The house sits on a quiet street in Ketandan, the old Chinese quarter right behind Malioboro.
+              Walk out for breakfast at the market, come back for a nap, and head out again in the evening.
+            </p>
+            <ul class="nearby reveal delay-2">
+              <li><span>Malioboro Street</span><span>1 min walk</span></li>
+              <li><span>Beringharjo Market</span><span>Walking distance</span></li>
+              <li><span>Tugu Station</span><span>Nearby</span></li>
+              <li><span>Kraton Yogyakarta</span><span>Nearby</span></li>
+            </ul>
+            <p class="location-note reveal delay-3">
+              The access road is wide enough for cars and family vans. Public parking nearby is paid separately.
+            </p>
             <a
-              href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20homestay%20availability"
+              href="https://www.google.com/maps/place/Acrolia+Homestay+Malioboro/@-7.797447,110.3654625,17z/data=!3m1!4b1!4m6!3m5!1s0x2e7a57416631ec63:0xed104c0d7b2878c2!8m2!3d-7.797447!4d110.3680374"
               target="_blank"
               rel="noopener noreferrer"
-              class="platform-card platform-wa"
+              class="text-link reveal delay-3"
+              >Open in Google Maps <span class="arrow">→</span></a
             >
-              <div class="platform-icon">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
-                  />
-                </svg>
-              </div>
-              <div class="platform-info">
-                <span class="platform-name"
-                  >WhatsApp <span class="badge-discount">10% OFF</span></span
-                >
-                <span class="platform-sub">Direct Booking Discount 10%</span>
-              </div>
-              <span class="platform-arrow">→</span>
-            </a>
-
-            <!-- Booking.com -->
-            <a
-              href="https://www.booking.com/Share-b2XcSw"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="platform-card platform-booking"
-            >
-              <div class="platform-icon">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M2.25 4.5h9.1c2.6 0 4.6 1.5 4.6 3.7 0 1.5-1 2.8-2.4 3.3 1.9.5 3.1 2 3.1 3.9 0 2.6-2.2 4.3-5.2 4.3H2.25V4.5zm4.6 3.5v2.8h3.7c1 0 1.7-.6 1.7-1.4s-.7-1.4-1.7-1.4H6.85zm0 5.8v3.4h4.3c1.1 0 1.9-.7 1.9-1.7s-.8-1.7-1.9-1.7H6.85zM19.75 16.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"
-                  />
-                </svg>
-              </div>
-              <div class="platform-info">
-                <span class="platform-name">Booking.com</span>
-                <span class="platform-sub">Book via Booking.com</span>
-              </div>
-              <span class="platform-arrow">→</span>
-            </a>
-
-            <!-- Airbnb -->
-            <a
-              href="https://www.airbnb.com/rooms/1575852373398861112?viralityEntryPoint=1&s=76"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="platform-card platform-airbnb"
-            >
-              <div class="platform-icon">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M12 2.05a8.73 8.73 0 0 0-7.23 13.56l5.73 6.94a1.87 1.87 0 0 0 2.99 0l5.74-6.94A8.73 8.73 0 0 0 12 2.05zm0 11.45a3 3 0 1 1 3-3 3 3 0 0 1-3 3z"
-                  />
-                </svg>
-              </div>
-              <div class="platform-info">
-                <span class="platform-name">Airbnb</span>
-                <span class="platform-sub">Book via Airbnb</span>
-              </div>
-              <span class="platform-arrow">→</span>
-            </a>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Space Documentation & Guest Reviews Side-by-Side Section -->
-    <section class="space-reviews-section" id="gallery-reviews">
-      <div class="container">
-        <div class="spaces-header text-center reveal">
-          <span class="section-tag">Room Gallery & Guest Experiences</span>
-          <h2 class="spaces-title">Explore & Guest Reviews</h2>
-          <p class="spaces-subtitle">
-            Discover our homestay spaces and read authentic guest experiences
-          </p>
-        </div>
-
-        <div class="space-reviews-grid">
-          <!-- Left Column: Single Interactive Photo Frame -->
-          <div class="space-frame-wrapper reveal delay-1">
-            <div class="space-single-card">
-              <img
-                src="assets/home_26.webp"
-                alt="Main Living Room"
-                id="spaceMainImage"
-                class="space-single-img"
-                draggable="false"
-              />
-              <div class="space-single-overlay"></div>
-              <span class="space-active-badge" id="spaceActiveBadge"
-                >MAIN ROOM</span
-              >
+      <!-- Reviews -->
+      <section class="section reviews" id="reviews">
+        <div class="container">
+          <div class="section-head">
+            <div class="reveal">
+              <span class="eyebrow">Guest reviews</span>
+              <h2 class="section-title">What our guests say.</h2>
             </div>
-
-            <!-- Room Category Selector Buttons -->
-            <div class="space-tabs" id="spaceTabs">
-              <button
-                class="space-tab-btn active"
-                data-img="assets/home_26.webp"
-                data-label="MAIN ROOM"
-              >
-                MAIN ROOM
-              </button>
-              <button
-                class="space-tab-btn"
-                data-img="assets/home_8.webp"
-                data-label="BEDROOM"
-              >
-                BEDROOM
-              </button>
-              <button
-                class="space-tab-btn"
-                data-img="assets/home_12.webp"
-                data-label="GARDEN"
-              >
-                GARDEN
-              </button>
-              <button
-                class="space-tab-btn"
-                data-img="assets/home_15.webp"
-                data-label="KITCHEN"
-              >
-                KITCHEN
-              </button>
-            </div>
+            <p class="lead reveal delay-1">
+              Reviews left by guests on Google, Booking.com and Airbnb.
+            </p>
           </div>
 
-          <!-- Right Column: Single Review Card Carousel -->
-          <div class="reviews-single-wrapper reveal delay-2">
+          <div class="reviews-single-wrapper reveal delay-1">
             <div class="reviews-slider-single" id="reviewsSliderSingle">
               <div class="reviews-track-single" id="reviewsTrackSingle">
-                <!-- Reviews loaded dynamically from Supabase -->
+                <!-- Reviews are loaded from Supabase by js/main.js -->
                 <div class="review-loading" id="reviewLoading">
                   <div class="review-loading-shimmer"></div>
                   <div class="review-loading-shimmer short"></div>
@@ -424,39 +292,110 @@
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Footer -->
-    <footer class="site-footer">
-      <div class="container footer-container">
-        <div class="footer-brand">Acrolia Homestay</div>
+      <!-- Booking -->
+      <section class="section booking on-dark" id="booking">
+        <div class="container booking-grid">
+          <div class="reveal">
+            <span class="eyebrow">Reservations</span>
+            <h2 class="section-title">Plan your stay.</h2>
+            <p class="lead">
+              Message us for available dates and rates. Booking directly on WhatsApp gets you
+              10% off the listed price.
+            </p>
+            <dl class="booking-times">
+              <div>
+                <dt>Check-in</dt>
+                <dd>14:00 WIB</dd>
+              </div>
+              <div>
+                <dt>Check-out</dt>
+                <dd>11:00 WIB</dd>
+              </div>
+              <div>
+                <dt>WhatsApp</dt>
+                <dd>+62 851-1975-3384</dd>
+              </div>
+            </dl>
+          </div>
 
-        <div class="footer-info">
-          <p class="footer-info-item">
-            <span class="info-icon">📍</span>
-            <span
-              >Jl. Ketandan Wetan No.41, Daerah Istimewa Yogyakarta,
-              Indonesia</span
-            >
-          </p>
-          <p class="footer-info-item">
-            <span class="info-icon">📞</span>
+          <div class="channel-list reveal delay-1">
             <a
-              href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Stay,%20I%20would%20like%20to%20inquire%20about%20reservation"
+              href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20homestay%20availability"
               target="_blank"
               rel="noopener noreferrer"
-              class="footer-wa-link"
-              >+62 851-1975-3384</a
+              class="channel"
             >
-          </p>
+              <span class="channel-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" /></svg></span>
+              <span>
+                <span class="channel-name">WhatsApp <span class="channel-tag">10% OFF</span></span>
+                <span class="channel-sub">Book directly with the host</span>
+              </span>
+              <span class="channel-arrow">→</span>
+            </a>
+            <a href="https://www.booking.com/Share-b2XcSw" target="_blank" rel="noopener noreferrer" class="channel">
+              <span class="channel-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.25 4.5h9.1c2.6 0 4.6 1.5 4.6 3.7 0 1.5-1 2.8-2.4 3.3 1.9.5 3.1 2 3.1 3.9 0 2.6-2.2 4.3-5.2 4.3H2.25V4.5zm4.6 3.5v2.8h3.7c1 0 1.7-.6 1.7-1.4s-.7-1.4-1.7-1.4H6.85zm0 5.8v3.4h4.3c1.1 0 1.9-.7 1.9-1.7s-.8-1.7-1.9-1.7H6.85zM19.75 16.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" /></svg></span>
+              <span>
+                <span class="channel-name">Booking.com</span>
+                <span class="channel-sub">Book through Booking.com</span>
+              </span>
+              <span class="channel-arrow">→</span>
+            </a>
+            <a
+              href="https://www.airbnb.com/rooms/1575852373398861112?viralityEntryPoint=1&s=76"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel"
+            >
+              <span class="channel-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.05a8.73 8.73 0 0 0-7.23 13.56l5.73 6.94a1.87 1.87 0 0 0 2.99 0l5.74-6.94A8.73 8.73 0 0 0 12 2.05zm0 11.45a3 3 0 1 1 3-3 3 3 0 0 1-3 3z" /></svg></span>
+              <span>
+                <span class="channel-name">Airbnb</span>
+                <span class="channel-sub">Book through Airbnb</span>
+              </span>
+              <span class="channel-arrow">→</span>
+            </a>
+          </div>
         </div>
+      </section>
+    </main>
 
-        <div class="footer-copy">Made by Felix</div>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <span class="brand-name">Acrolia</span>
+            <p>A family homestay in Ketandan, one minute on foot from Malioboro Street, Yogyakarta.</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="footer-heading">Address</h3>
+            <p>Jl. Ketandan Wetan No.41<br />Yogyakarta, Indonesia</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="footer-heading">Contact</h3>
+            <ul>
+              <li><a href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation" target="_blank" rel="noopener noreferrer">WhatsApp +62 851-1975-3384</a></li>
+              <li><a href="https://www.booking.com/Share-b2XcSw" target="_blank" rel="noopener noreferrer">Booking.com</a></li>
+              <li><a href="https://www.airbnb.com/rooms/1575852373398861112?viralityEntryPoint=1&s=76" target="_blank" rel="noopener noreferrer">Airbnb</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3 class="footer-heading">Pages</h3>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="pages/gallery.html">Gallery</a></li>
+              <li><a href="pages/about.html">About &amp; Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>&copy; Acrolia Homestay</span>
+          <span>Made by Felix</span>
+        </div>
       </div>
     </footer>
 
-    <!-- Floating WhatsApp Button -->
+    <!-- Floating WhatsApp button -->
     <a
       href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation"
       target="_blank"
@@ -464,16 +403,12 @@
       class="whatsapp-float"
       aria-label="Contact via WhatsApp"
     >
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-        <path
-          d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
-        />
-      </svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" /></svg>
     </a>
 
-    <!-- JavaScript Files -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="connection/supabase.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/tilt.js"></script>
   </body>
 </html>

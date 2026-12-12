@@ -32,7 +32,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const total = items.length;
     let autoSlideTimer = null;
 
+    const heroCaption = document.getElementById('heroCaption');
+    const heroCounter = document.getElementById('heroCounter');
+
     function updateCarousel() {
+      const activeImg = items[currentIndex].querySelector('img');
+      if (heroCaption && activeImg) heroCaption.textContent = activeImg.alt;
+      if (heroCounter) {
+        const pad = (n) => String(n).padStart(2, '0');
+        heroCounter.textContent = `${pad(currentIndex + 1)} / ${pad(total)}`;
+      }
+
       items.forEach((item, index) => {
         item.classList.remove('active', 'prev-item', 'next-item');
 
@@ -69,14 +79,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function startAutoSlide() {
+      stopAutoSlide(); // never run more than one timer at a time
       autoSlideTimer = setInterval(slideNext, 4000);
     }
 
     function stopAutoSlide() {
       if (autoSlideTimer) clearInterval(autoSlideTimer);
+      autoSlideTimer = null;
     }
 
-    const wrapper = document.querySelector('.hero-carousel-wrapper');
+    const wrapper = document.querySelector('.hero-visual');
     if (wrapper) {
       wrapper.addEventListener('mouseenter', stopAutoSlide);
       wrapper.addEventListener('mouseleave', startAutoSlide);
@@ -103,6 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
         spaceMainImage.style.opacity = '0.3';
         setTimeout(() => {
           spaceMainImage.src = newSrc;
+          spaceMainImage.alt = newLabel;
           if (spaceActiveBadge) spaceActiveBadge.textContent = newLabel;
           spaceMainImage.style.opacity = '1';
         }, 150);
@@ -221,25 +234,48 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchAndRenderReviews();
   }
 
+  // Escape text from the database before putting it into HTML
+  function escapeHTML(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function renderReviewCards(reviews) {
     const totalReviews = reviews.length;
 
-    const cardsHTML = reviews.map((review, index) => {
-      const needsReadMore = review.review_short !== review.review_full;
+    const cardsHTML = reviews.map((rawReview, index) => {
+      const needsReadMore = rawReview.review_short !== rawReview.review_full;
+      const review = {};
+      for (const key of ['platform', 'avatar_initial', 'guest_name', 'guest_subtitle', 'platform_label', 'review_short', 'review_full']) {
+        review[key] = escapeHTML(rawReview[key]);
+      }
+
+      const pad = (n) => String(n).padStart(2, '0');
 
       return `
-        <div class="review-card-single">
-          <div class="review-card-header">
-            <div class="review-user-info">
-              <div class="review-avatar avatar-${review.platform}">${review.avatar_initial}</div>
+        <article class="review-card-single">
+          <div class="review-side">
+            <div>
+              <span class="review-platform">${review.platform_label}</span>
+            </div>
+            <div class="review-author">
+              <div class="review-avatar avatar-${review.platform}" aria-hidden="true">${review.avatar_initial}</div>
               <div class="review-user-details">
-                <h4 class="review-user-name">${review.guest_name}</h4>
+                <span class="review-user-name">${review.guest_name}</span>
                 <span class="review-user-sub">${review.guest_subtitle}</span>
               </div>
             </div>
-            <span class="platform-badge badge-${review.platform}">
-              ${review.platform_label}
-            </span>
+            <div class="review-card-footer">
+              <div class="review-ctrl-arrows">
+                <button class="review-ctrl-btn prev reviewSinglePrev" aria-label="Previous review">←</button>
+                <button class="review-ctrl-btn next reviewSingleNext" aria-label="Next review">→</button>
+              </div>
+              <span class="review-count">${pad(index + 1)} / ${pad(totalReviews)}</span>
+            </div>
           </div>
 
           <div class="review-body">
@@ -252,15 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
               ${needsReadMore ? '<button class="read-less-btn">Read less</button>' : ''}
             </p>
           </div>
-
-          <div class="review-card-footer">
-            <div class="review-single-dots"></div>
-            <div class="review-ctrl-arrows">
-              <button class="review-ctrl-btn prev reviewSinglePrev" aria-label="Previous review">‹</button>
-              <button class="review-ctrl-btn next reviewSingleNext" aria-label="Next review">›</button>
-            </div>
-          </div>
-        </div>
+        </article>
       `;
     }).join('');
 

@@ -40,19 +40,16 @@ Designed with elegant typography (*Cormorant Garamond* & *Plus Jakarta Sans*), r
 - **Supabase Integration**: Synchronizes verified guest reviews directly from a cloud PostgreSQL database (covering Google Reviews, Booking.com, and Airbnb).
 - **Fault-Tolerant Architecture**: Automatically fallback to a curated local dataset (`FALLBACK_REVIEWS`) if Supabase is blocked by client-side adblockers or privacy shields (e.g., Brave Shields).
 
-### 🎠 2. Custom 3-Circle Infinite Hero Carousel
-- 3D-styled visual hierarchy with smooth transitions (`active`, `prev-item`, `next-item`).
-- Auto-sliding timer (4s interval) with smart hover pause (`mouseenter` / `mouseleave`).
-- Seamless touch & click navigation.
+### 🎠 2. Hero Photo Slideshow
+- Cross-fading slideshow with caption and photo counter.
+- Auto-advances every 4s and pauses while hovered.
 
 ### 🖼️ 3. Interactive Space Switcher
-- Instant visual documentation preview for different house areas (Living Room, Bedrooms, Kitchen, Amenities).
-- Smooth opacity-blend transitions and active tab badging.
+- Numbered room list (Living room, Bedroom, Kitchen & dining, Garden, Mini gym) that swaps the large photo beside it.
 
 ### 📸 4. Category-Scoped Lightbox Gallery
-- Categorized photo showcase (Interior, Exterior, Bedrooms, Bathroom, Facilities).
-- Smooth horizontal page-track scrolling with custom arrow navigation.
-- Fullscreen Lightbox Modal supporting category-isolated image sliders.
+- Photo grids per category (Bedrooms, Living room, Kitchen & dining, Bathrooms, Outdoor & gym) with jump links.
+- Fullscreen lightbox with caption, counter, keyboard and swipe navigation, scoped to the category.
 
 ### 📱 5. Mobile-Native & Touch Optimized
 - Fully responsive across desktop, tablet, and mobile breakpoints.
@@ -84,13 +81,15 @@ Homestay_1_Simple_Web/
 ├── connection/
 │   └── supabase.js          # Supabase client setup & safe initialization
 ├── css/
-│   ├── main.css             # Main stylesheet (Hero, Reviews, Space Switcher)
-│   ├── gallery.css          # Gallery & Lightbox modal styles
-│   └── about.css            # Property details & facility breakdown styles
+│   ├── base.css             # Shared tokens, header, footer, buttons (all pages)
+│   ├── main.css             # Home page (hero, amenities, rooms, location, reviews, booking)
+│   ├── gallery.css          # Gallery grids & lightbox
+│   └── about.css            # About story, contact & map
 ├── js/
 │   ├── main.js              # Home page carousel, review renderer, scroll observer
 │   ├── gallery.js           # Category carousels & Lightbox modal controller
-│   └── about.js             # About page interactions
+│   ├── about.js             # About page interactions
+│   └── tilt.js              # 3D tilt for framed photos (mouse devices only)
 ├── pages/
 │   ├── gallery.html         # Photo gallery page
 │   ├── about.html           # Property info, amenities, and location guide

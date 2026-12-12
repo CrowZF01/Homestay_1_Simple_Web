@@ -8,9 +8,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const navLinks = document.getElementById('navLinks');
 
   if (mobileToggle && navLinks) {
-    mobileToggle.addEventListener('click', () => {
+    mobileToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
       navLinks.classList.toggle('mobile-open');
       mobileToggle.classList.toggle('active');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!navLinks.contains(e.target) && !mobileToggle.contains(e.target)) {
+        navLinks.classList.remove('mobile-open');
+        mobileToggle.classList.remove('active');
+      }
     });
   }
 
@@ -39,6 +47,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightboxClose = document.getElementById('lightboxClose');
   const lightboxPrev = document.getElementById('lightboxPrev');
   const lightboxNext = document.getElementById('lightboxNext');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+  const lightboxCounter = document.getElementById('lightboxCounter');
 
   let categoryCards = [];
   let currentCardIndex = 0;
@@ -54,6 +64,20 @@ document.addEventListener('DOMContentLoaded', () => {
       lightboxImage.src = img.src;
       lightboxImage.alt = img.alt || 'Gallery Photo';
     }
+    if (lightboxCaption) lightboxCaption.textContent = img ? img.alt : '';
+    if (lightboxCounter) lightboxCounter.textContent = `${currentCardIndex + 1} / ${categoryCards.length}`;
+  }
+
+  function openLightbox() {
+    if (!lightboxModal) return;
+    lightboxModal.classList.add('open');
+    document.body.classList.add('lightbox-open');
+  }
+
+  function closeLightbox() {
+    if (!lightboxModal) return;
+    lightboxModal.classList.remove('open');
+    document.body.classList.remove('lightbox-open');
   }
 
   // Attach Click Handler to all Square Cards
@@ -71,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       showLightboxItem(currentCardIndex);
-      if (lightboxModal) lightboxModal.classList.add('open');
+      openLightbox();
     });
   });
 
@@ -93,14 +117,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // Close Lightbox Modal
   if (lightboxClose) {
     lightboxClose.addEventListener('click', () => {
-      if (lightboxModal) lightboxModal.classList.remove('open');
+      closeLightbox();
     });
   }
 
   if (lightboxModal) {
     lightboxModal.addEventListener('click', (e) => {
       if (e.target === lightboxModal) {
-        lightboxModal.classList.remove('open');
+        closeLightbox();
       }
     });
   }
@@ -114,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (e.key === 'ArrowLeft') {
       showLightboxItem(currentCardIndex - 1);
     } else if (e.key === 'Escape') {
-      lightboxModal.classList.remove('open');
+      closeLightbox();
     }
   });
 

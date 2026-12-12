@@ -1,227 +1,280 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gallery | Acrolia Homestay</title>
+    <meta
+      name="description"
+      content="Photos of the bedrooms, living room, kitchen, bathrooms and outdoor spaces at Acrolia Homestay, Malioboro."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/gallery.css" />
+  </head>
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gallery | Acrolia Homestay</title>
-  <meta name="description"
-    content="Explore photos of bedrooms, living room, kitchen & dining, and outdoor spaces at Acrolia Homestay.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="../css/gallery.css">
-</head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-container">
+        <a href="../index.html" class="brand-logo" aria-label="Acrolia Homestay home">
+          <span class="brand-name">Acrolia</span>
+          <span class="brand-place">Homestay · Malioboro</span>
+        </a>
 
-<body>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="../index.html" class="nav-link">Home</a></li>
+          <li><a href="../index.html#the-house" class="nav-link">The House</a></li>
+          <li><a href="gallery.html" class="nav-link active">Gallery</a></li>
+          <li><a href="about.html" class="nav-link">About &amp; Contact</a></li>
+        </ul>
 
-  <!-- Navbar -->
-  <header class="site-header">
-    <div class="container nav-container">
-      <a href="../index.html" class="brand-logo">Acrolia Homestay</a>
-
-      <ul class="nav-links" id="navLinks">
-        <li><a href="../index.html" class="nav-link">Home</a></li>
-        <li><a href="gallery.html" class="nav-link active">Gallery</a></li>
-        <li><a href="about.html" class="nav-link">About</a></li>
-      </ul>
-
-      <div class="nav-actions">
-        <a href="about.html" class="btn-contact">Contact</a>
-
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
-          <span class="grid-square"></span>
-          <span class="grid-square"></span>
-          <span class="grid-square"></span>
-          <span class="grid-square"></span>
-        </button>
+        <div class="nav-actions">
+          <a
+            href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20homestay%20availability"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-contact"
+            >Check availability</a
+          >
+          <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+            <span></span>
+            <span></span>
+          </button>
+        </div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Gallery Header Intro -->
-  <section class="gallery-hero">
-    <div class="container text-center reveal">
-      <h1 class="gallery-title">Photo Gallery</h1>
-      <p class="gallery-subtitle">Swipe through our curated spaces across 4 categories designed for comfort and relaxed
-        living.</p>
-    </div>
-  </section>
+    <main>
+      <!-- Page intro -->
+      <section class="page-intro">
+        <div class="container page-intro-grid">
+          <div class="reveal">
+            <span class="eyebrow">Gallery</span>
+            <h1 class="display page-title">Every room, <em>as it is</em>.</h1>
+          </div>
+          <p class="lead reveal delay-1">
+            25 unedited photos of the house, room by room. Tap any photo to view it full screen.
+          </p>
+        </div>
+        <div class="container">
+          <nav class="category-nav reveal delay-2" aria-label="Photo categories">
+            <ul>
+          <li><a href="#bedrooms">Bedrooms <span>10</span></a></li>
+          <li><a href="#living">Living room <span>3</span></a></li>
+          <li><a href="#kitchen">Kitchen &amp; dining <span>4</span></a></li>
+          <li><a href="#bathrooms">Bathrooms <span>3</span></a></li>
+          <li><a href="#outdoor">Outdoor &amp; gym <span>5</span></a></li>
+            </ul>
+          </nav>
+        </div>
+      </section>
 
-  <!-- Category Carousels Section -->
-  <section class="category-carousels-section">
-    <div class="container">
-
-      <!-- Category 1: Bedrooms -->
-      <div class="category-block reveal">
-        <div class="category-header">
+      <div class="container gallery-body">
+      <section class="category-block" id="bedrooms">
+        <div class="category-header reveal">
           <h2 class="category-title">Bedrooms</h2>
-          <div class="category-nav-btns">
-            <button class="cat-nav-btn prev" data-target="carouselBedrooms">‹</button>
-            <button class="cat-nav-btn next" data-target="carouselBedrooms">›</button>
-          </div>
+          <p class="category-desc">Three air-conditioned bedrooms with double beds, bunk beds and floor mattresses.</p>
+          <span class="category-count">10 photos</span>
         </div>
-
-        <div class="category-carousel-track" id="carouselBedrooms">
-          <div class="square-card" data-caption="Master Bedroom">
-            <img src="../assets/home_21.webp" alt="Master Bedroom Space" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Guest Bedroom">
-            <img src="../assets/home_6.webp" alt="Cozy Guest Bedroom" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Deluxe Room">
-            <img src="../assets/home_20.webp" alt="Spacious Bedroom Suite" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Bedroom Suite">
-            <img src="../assets/home_4.webp" alt="Comfortable Bedding Layout" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Room Details">
-            <img src="../assets/home_7.webp" alt="Bedroom Storage & Vanity" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
+        <div class="category-carousel-track photo-grid reveal" data-count="10">
+          <button class="square-card" type="button">
+            <img src="../assets/home_8.webp" alt="Main bedroom with double bed" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_21.webp" alt="Bedroom with double bed and vanity" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_20.webp" alt="Bedroom with garden window" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_6.webp" alt="Bedroom with double bed and wardrobe" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_4.webp" alt="Bedroom with floor mattress" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_7.webp" alt="Loft bunk bed" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_16.webp" alt="Bunk bed room" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_5.webp" alt="Bunk bed corner" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_3.webp" alt="Floor mattress" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_18.webp" alt="Extra sleeping space with shelves" loading="lazy" draggable="false" />
+          </button>
         </div>
+      </section>
+      <section class="category-block" id="living">
+        <div class="category-header reveal">
+          <h2 class="category-title">Living room</h2>
+          <p class="category-desc">An air-conditioned lounge with sofas, Smart TV and karaoke for the whole group.</p>
+          <span class="category-count">03 photos</span>
+        </div>
+        <div class="category-carousel-track photo-grid reveal" data-count="3">
+          <button class="square-card" type="button">
+            <img src="../assets/home_26.webp" alt="Living room" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_23.webp" alt="Living room with TV corner" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_25.webp" alt="Sofas and Smart TV" loading="lazy" draggable="false" />
+          </button>
+        </div>
+      </section>
+      <section class="category-block" id="kitchen">
+        <div class="category-header reveal">
+          <h2 class="category-title">Kitchen &amp; dining</h2>
+          <p class="category-desc">A full kitchen with fridge, stove, cookware and a dining table for eight.</p>
+          <span class="category-count">04 photos</span>
+        </div>
+        <div class="category-carousel-track photo-grid reveal" data-count="4">
+          <button class="square-card" type="button">
+            <img src="../assets/home_15.webp" alt="Kitchen and dining table" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_13.webp" alt="Dining table and kitchen cabinets" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_2.webp" alt="Kitchen counter and fridge" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_17.webp" alt="Dining area and kitchenette" loading="lazy" draggable="false" />
+          </button>
+        </div>
+      </section>
+      <section class="category-block" id="bathrooms">
+        <div class="category-header reveal">
+          <h2 class="category-title">Bathrooms</h2>
+          <p class="category-desc">Two bathrooms, both with water heaters.</p>
+          <span class="category-count">03 photos</span>
+        </div>
+        <div class="category-carousel-track photo-grid reveal" data-count="3">
+          <button class="square-card" type="button">
+            <img src="../assets/home_11.webp" alt="Shower with water heater" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_10.webp" alt="Bathroom with shower and sink" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_14.webp" alt="Bathroom" loading="lazy" draggable="false" />
+          </button>
+        </div>
+      </section>
+      <section class="category-block" id="outdoor">
+        <div class="category-header reveal">
+          <h2 class="category-title">Outdoor &amp; gym</h2>
+          <p class="category-desc">A planted courtyard, a covered terrace and a private mini gym.</p>
+          <span class="category-count">05 photos</span>
+        </div>
+        <div class="category-carousel-track photo-grid reveal" data-count="5">
+          <button class="square-card" type="button">
+            <img src="../assets/home_12.webp" alt="Garden courtyard" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_24.webp" alt="Side terrace" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_19.webp" alt="Mini gym" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_22.webp" alt="Rooftop view" loading="lazy" draggable="false" />
+          </button>
+          <button class="square-card" type="button">
+            <img src="../assets/home_9.webp" alt="The house from the street" loading="lazy" draggable="false" />
+          </button>
+        </div>
+      </section>
       </div>
 
-      <!-- Category 2: Living Room -->
-      <div class="category-block reveal">
-        <div class="category-header">
-          <h2 class="category-title">Living Room</h2>
-          <div class="category-nav-btns">
-            <button class="cat-nav-btn prev" data-target="carouselLiving">‹</button>
-            <button class="cat-nav-btn next" data-target="carouselLiving">›</button>
+      <section class="gallery-cta">
+        <div class="container gallery-cta-inner reveal">
+          <h2 class="section-title">Like what you see?</h2>
+          <div class="gallery-cta-actions">
+            <a
+              href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20homestay%20availability"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" /></svg>
+              Check availability
+            </a>
+            <a href="about.html" class="text-link">Location &amp; contact <span class="arrow">→</span></a>
           </div>
         </div>
+      </section>
+    </main>
 
-        <div class="category-carousel-track" id="carouselLiving">
-          <div class="square-card" data-caption="Main Room Lounge">
-            <img src="../assets/home_26.webp" alt="Main Living Room Lounge" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Tactile Linen Sofa">
-            <img src="../assets/home_25.webp" alt="Tactile Linen Sofa Lounge" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Family Area">
-            <img src="../assets/home_23.webp" alt="Living Room Seating Area" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-        </div>
+    <!-- Lightbox -->
+    <div class="lightbox-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Photo viewer">
+      <div class="lightbox-top">
+        <span class="lightbox-caption" id="lightboxCaption"></span>
+        <span class="lightbox-counter" id="lightboxCounter"></span>
+        <button class="lightbox-close" id="lightboxClose" aria-label="Close photo viewer">Close ✕</button>
       </div>
-
-      <!-- Category 3: Kitchen & Dining -->
-      <div class="category-block reveal">
-        <div class="category-header">
-          <h2 class="category-title">Kitchen & Dining</h2>
-          <div class="category-nav-btns">
-            <button class="cat-nav-btn prev" data-target="carouselKitchen">‹</button>
-            <button class="cat-nav-btn next" data-target="carouselKitchen">›</button>
-          </div>
-        </div>
-
-        <div class="category-carousel-track" id="carouselKitchen">
-          <div class="square-card" data-caption="Chef's Kitchen & Dining">
-            <img src="../assets/home_15.webp" alt="Chef's Kitchen & Dining Table" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Modern Cabinetry">
-            <img src="../assets/home_13.webp" alt="Modern Kitchen Cabinetry" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Cooking Space">
-            <img src="../assets/home_17.webp" alt="Cooking Amenities & Stove" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-        </div>
+      <button class="lightbox-nav prev" id="lightboxPrev" aria-label="Previous photo">←</button>
+      <div class="lightbox-content">
+        <img alt="" class="lightbox-image" id="lightboxImage" />
       </div>
-
-      <!-- Category 4: Outdoor -->
-      <div class="category-block reveal">
-        <div class="category-header">
-          <h2 class="category-title">Outdoor</h2>
-          <div class="category-nav-btns">
-            <button class="cat-nav-btn prev" data-target="carouselOutdoor">‹</button>
-            <button class="cat-nav-btn next" data-target="carouselOutdoor">›</button>
-          </div>
-        </div>
-
-        <div class="category-carousel-track" id="carouselOutdoor">
-          <div class="square-card" data-caption="Garden Oasis">
-            <img src="../assets/home_12.webp" alt="Tropical Garden Plants" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Front Elevation">
-            <img src="../assets/home_9.webp" alt="Front Exterior View" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Patio Terrace">
-            <img src="../assets/home_19.webp" alt="Outdoor Patio Seating" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Greenery Pathways">
-            <img src="../assets/home_24.webp" alt="Lush Garden Pathways" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-          <div class="square-card" data-caption="Entrance Patio">
-            <img src="../assets/home_22.webp" alt="Terrace Entrance View" draggable="false">
-            <div class="square-card-overlay"></div>
-          </div>
-        </div>
-      </div>
-
+      <button class="lightbox-nav next" id="lightboxNext" aria-label="Next photo">→</button>
     </div>
-  </section>
 
-  <!-- Lightbox Modal Viewer -->
-  <div class="lightbox-modal" id="lightboxModal">
-    <span class="lightbox-close" id="lightboxClose">&times;</span>
-
-    <button class="lightbox-nav prev" id="lightboxPrev" aria-label="Previous category photo">‹</button>
-
-    <div class="lightbox-content">
-      <img src="" alt="Full View Image" class="lightbox-image" id="lightboxImage">
-    </div>
-
-    <button class="lightbox-nav next" id="lightboxNext" aria-label="Next category photo">›</button>
-  </div>
-
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-container">
-      <div class="footer-brand">Acrolia Homestay</div>
-
-      <div class="footer-info">
-        <p class="footer-info-item">
-          <span class="info-icon">📍</span>
-          <span>Jl. Ketandan Wetan No.41, Daerah Istimewa Yogyakarta, Indonesia</span>
-        </p>
-        <p class="footer-info-item">
-          <span class="info-icon">📞</span>
-          <a href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation"
-            target="_blank" rel="noopener noreferrer" class="footer-wa-link">+62 851-1975-3384</a>
-        </p>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <span class="brand-name">Acrolia</span>
+            <p>A family homestay in Ketandan, one minute on foot from Malioboro Street, Yogyakarta.</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="footer-heading">Address</h3>
+            <p>Jl. Ketandan Wetan No.41<br />Yogyakarta, Indonesia</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="footer-heading">Contact</h3>
+            <ul>
+              <li><a href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation" target="_blank" rel="noopener noreferrer">WhatsApp +62 851-1975-3384</a></li>
+              <li><a href="https://www.booking.com/Share-b2XcSw" target="_blank" rel="noopener noreferrer">Booking.com</a></li>
+              <li><a href="https://www.airbnb.com/rooms/1575852373398861112?viralityEntryPoint=1&s=76" target="_blank" rel="noopener noreferrer">Airbnb</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3 class="footer-heading">Pages</h3>
+            <ul>
+              <li><a href="../index.html">Home</a></li>
+              <li><a href="gallery.html">Gallery</a></li>
+              <li><a href="about.html">About &amp; Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>&copy; Acrolia Homestay</span>
+          <span>Made by Felix</span>
+        </div>
       </div>
+    </footer>
 
-      <div class="footer-copy">Made by Felix</div>
-    </div>
-  </footer>
+    <a
+      href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="whatsapp-float"
+      aria-label="Contact via WhatsApp"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" /></svg>
+    </a>
 
-  <!-- Floating WhatsApp Button -->
-  <a href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation"
-    target="_blank" rel="noopener noreferrer" class="whatsapp-float" aria-label="Contact via WhatsApp">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-      <path
-        d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-    </svg>
-  </a>
-  </a>
-
-  <script src="../js/gallery.js"></script>
-</body>
-
+    <script src="../js/gallery.js"></script>
+  </body>
 </html>

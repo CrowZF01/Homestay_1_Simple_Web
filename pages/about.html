@@ -1,179 +1,225 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Us & Contact | Acrolia Homestay</title>
+    <meta
+      name="description"
+      content="Learn more about Acrolia Homestay, contact us directly via WhatsApp, and view our location map in central Malioboro Jogja."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/about.css" />
+  </head>
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Us & Contact | Acrolia Homestay</title>
-  <meta name="description"
-    content="Learn more about Acrolia Homestay, contact us directly via WhatsApp, and view our location map in central Malioboro Jogja.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="../css/about.css">
-</head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-container">
+        <a href="../index.html" class="brand-logo" aria-label="Acrolia Homestay home">
+          <span class="brand-name">Acrolia</span>
+          <span class="brand-place">Homestay · Malioboro</span>
+        </a>
 
-<body>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="../index.html" class="nav-link">Home</a></li>
+          <li><a href="../index.html#the-house" class="nav-link">The House</a></li>
+          <li><a href="gallery.html" class="nav-link">Gallery</a></li>
+          <li><a href="about.html" class="nav-link active">About &amp; Contact</a></li>
+        </ul>
 
-  <!-- Navbar -->
-  <header class="site-header">
-    <div class="container nav-container">
-      <a href="../index.html" class="brand-logo">Acrolia Homestay</a>
-
-      <ul class="nav-links" id="navLinks">
-        <li><a href="../index.html" class="nav-link">Home</a></li>
-        <li><a href="gallery.html" class="nav-link">Gallery</a></li>
-        <li><a href="about.html" class="nav-link active">About</a></li>
-      </ul>
-
-      <div class="nav-actions">
-        <a href="about.html" class="btn-contact">Contact</a>
-
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
-          <span class="grid-square"></span>
-          <span class="grid-square"></span>
-          <span class="grid-square"></span>
-          <span class="grid-square"></span>
-        </button>
+        <div class="nav-actions">
+          <a
+            href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20homestay%20availability"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-contact"
+            >Check availability</a
+          >
+          <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+            <span></span>
+            <span></span>
+          </button>
+        </div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- About Hero -->
-  <section class="about-hero">
-    <div class="container text-center reveal">
-      <h1 class="about-title">About Acrolia Homestay</h1>
-      <p class="about-subtitle">A sanctuary for peaceful travel, designed to offer warmth, comfort, and unforgettable
-        moments in Malioboro.</p>
-    </div>
-  </section>
-
-  <!-- About Content & Location Grid -->
-  <section class="about-section">
-    <div class="container">
-      <div class="about-grid">
-
-        <!-- Story & Platform Links Card -->
-        <div class="about-card reveal">
-          <div>
-            <h2 class="about-card-title">Curated Comfort</h2>
-            <p class="about-text">
-              Acrolia Homestay offers a cozy, premium stay just a 1-minute walk from Malioboro Jogja. Ideal for families
-              and groups of 6–8 guests with complete amenities, air-conditioned rooms, and spacious lounges.
-            </p>
+    <main>
+      <!-- Intro -->
+      <section class="page-intro">
+        <div class="container page-intro-grid">
+          <div class="reveal">
+            <span class="eyebrow">About</span>
+            <h1 class="display page-title">A home base for <em>families</em> in Jogja.</h1>
           </div>
+          <p class="lead reveal delay-1">
+            Acrolia is a family homestay in Ketandan, a one-minute walk from Malioboro Street. It is set up
+            for groups of six to eight who want to stay together in the centre of the city.
+          </p>
+        </div>
+      </section>
 
-          <!-- You Can Find Us Here Too Platform Links -->
-          <div class="booking-platforms-wrapper">
-            <h4 class="platforms-title">You Can Find Us Here Too</h4>
-            <div class="platforms-grid">
+      <!-- Story -->
+      <section class="section story">
+        <div class="container story-grid">
+          <figure class="story-photo photo-frame reveal">
+            <img src="../assets/home_23.webp" alt="Living room" loading="lazy" draggable="false" />
+          </figure>
+          <div class="story-content">
+            <h2 class="section-title reveal">Room for everyone, <em>close to everything</em>.</h2>
+            <div class="story-text reveal delay-1">
+              <p>
+                Travelling to Jogja as a family usually means splitting up across hotel rooms. Acrolia lets
+                the whole group stay under one roof, with three air-conditioned bedrooms, two bathrooms with
+                hot water, a living room to gather in and a kitchen to cook in.
+              </p>
+              <p>
+                Malioboro Street and Beringharjo Market are a short walk away, so you can head out on foot
+                and come back to rest whenever you like.
+              </p>
+            </div>
+            <dl class="details reveal delay-2">
+              <div>
+                <dt>Guests</dt>
+                <dd>6–8</dd>
+              </div>
+              <div>
+                <dt>Check-in</dt>
+                <dd>14:00 WIB</dd>
+              </div>
+              <div>
+                <dt>Check-out</dt>
+                <dd>11:00 WIB</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
 
-              <!-- WhatsApp -->
-              <a href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation"
-                target="_blank" rel="noopener noreferrer" class="platform-card platform-wa">
-                <div class="platform-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                      d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-                  </svg>
-                </div>
-                <div class="platform-info">
-                  <span class="platform-name">WhatsApp <span class="badge-discount">10% OFF</span></span>
-                  <span class="platform-sub">Direct Booking Discount 10% • +62 851-1975-3384</span>
-                </div>
-                <span class="platform-arrow">→</span>
+      <!-- Contact & map -->
+      <section class="section contact" id="contact">
+        <div class="container contact-grid">
+          <div class="contact-content">
+            <span class="eyebrow reveal">Contact</span>
+            <h2 class="section-title reveal delay-1">Book or ask a question.</h2>
+            <p class="lead reveal delay-1">
+              WhatsApp is the quickest way to reach us. Booking directly there gets you 10% off.
+            </p>
+
+            <div class="channel-list reveal delay-2">
+              <a
+                href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="channel"
+              >
+                <span class="channel-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" /></svg></span>
+                <span>
+                  <span class="channel-name">WhatsApp <span class="channel-tag">10% OFF</span></span>
+                  <span class="channel-sub">+62 851-1975-3384</span>
+                </span>
+                <span class="channel-arrow">→</span>
               </a>
-
-              <!-- Booking.com -->
-              <a href="https://www.booking.com/Share-b2XcSw" target="_blank" rel="noopener noreferrer"
-                class="platform-card platform-booking">
-                <div class="platform-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                      d="M2.25 4.5h9.1c2.6 0 4.6 1.5 4.6 3.7 0 1.5-1 2.8-2.4 3.3 1.9.5 3.1 2 3.1 3.9 0 2.6-2.2 4.3-5.2 4.3H2.25V4.5zm4.6 3.5v2.8h3.7c1 0 1.7-.6 1.7-1.4s-.7-1.4-1.7-1.4H6.85zm0 5.8v3.4h4.3c1.1 0 1.9-.7 1.9-1.7s-.8-1.7-1.9-1.7H6.85zM19.75 16.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" />
-                  </svg>
-                </div>
-                <div class="platform-info">
-                  <span class="platform-name">Booking.com</span>
-                  <span class="platform-sub">Book via Booking.com</span>
-                </div>
-                <span class="platform-arrow">→</span>
+              <a href="https://www.booking.com/Share-b2XcSw" target="_blank" rel="noopener noreferrer" class="channel">
+                <span class="channel-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.25 4.5h9.1c2.6 0 4.6 1.5 4.6 3.7 0 1.5-1 2.8-2.4 3.3 1.9.5 3.1 2 3.1 3.9 0 2.6-2.2 4.3-5.2 4.3H2.25V4.5zm4.6 3.5v2.8h3.7c1 0 1.7-.6 1.7-1.4s-.7-1.4-1.7-1.4H6.85zm0 5.8v3.4h4.3c1.1 0 1.9-.7 1.9-1.7s-.8-1.7-1.9-1.7H6.85zM19.75 16.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" /></svg></span>
+                <span>
+                  <span class="channel-name">Booking.com</span>
+                  <span class="channel-sub">Book through Booking.com</span>
+                </span>
+                <span class="channel-arrow">→</span>
               </a>
-
-              <!-- Airbnb -->
-              <a href="https://www.airbnb.com/rooms/1575852373398861112?viralityEntryPoint=1&s=76" target="_blank"
-                rel="noopener noreferrer" class="platform-card platform-airbnb">
-                <div class="platform-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                      d="M12 2.05a8.73 8.73 0 0 0-7.23 13.56l5.73 6.94a1.87 1.87 0 0 0 2.99 0l5.74-6.94A8.73 8.73 0 0 0 12 2.05zm0 11.45a3 3 0 1 1 3-3 3 3 0 0 1-3 3z" />
-                  </svg>
-                </div>
-                <div class="platform-info">
-                  <span class="platform-name">Airbnb</span>
-                  <span class="platform-sub">Book via Airbnb</span>
-                </div>
-                <span class="platform-arrow">→</span>
+              <a
+                href="https://www.airbnb.com/rooms/1575852373398861112?viralityEntryPoint=1&s=76"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="channel"
+              >
+                <span class="channel-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.05a8.73 8.73 0 0 0-7.23 13.56l5.73 6.94a1.87 1.87 0 0 0 2.99 0l5.74-6.94A8.73 8.73 0 0 0 12 2.05zm0 11.45a3 3 0 1 1 3-3 3 3 0 0 1-3 3z" /></svg></span>
+                <span>
+                  <span class="channel-name">Airbnb</span>
+                  <span class="channel-sub">Book through Airbnb</span>
+                </span>
+                <span class="channel-arrow">→</span>
               </a>
+            </div>
 
+            <div class="address reveal delay-3">
+              <h3 class="address-label">Address</h3>
+              <p>Jl. Ketandan Wetan No.41<br />Yogyakarta, Indonesia</p>
             </div>
           </div>
-        </div>
 
-        <!-- Google Maps Location Card -->
-        <div class="map-card reveal">
-          <iframe
-            src="https://maps.google.com/maps?q=Acrolia+Homestay+Malioboro@-7.797447,110.3680374&hl=en&z=17&output=embed"
-            allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-            title="Acrolia Homestay Malioboro Google Map Location">
-          </iframe>
-          <div
-            style="padding: 0.75rem 1rem; background: #FFFFFF; text-align: center; border-top: 1px solid rgba(38,27,22,0.08);">
-            <a href="https://www.google.com/maps/place/Acrolia+Homestay+Malioboro/@-7.797447,110.3654625,17z/data=!3m1!4b1!4m6!3m5!1s0x2e7a57416631ec63:0xed104c0d7b2878c2!8m2!3d-7.797447!4d110.3680374"
-              target="_blank" rel="noopener noreferrer"
-              style="font-size: 0.88rem; font-weight: 700; color: var(--accent-terracotta); text-decoration: none;">
-              🗺️ Open Direct in Google Maps
-            </a>
+          <div class="map-card reveal delay-1">
+            <iframe
+              src="https://maps.google.com/maps?q=Acrolia+Homestay+Malioboro@-7.797447,110.3680374&hl=en&z=17&output=embed"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Map showing Acrolia Homestay near Malioboro"
+            ></iframe>
+            <a
+              href="https://www.google.com/maps/place/Acrolia+Homestay+Malioboro/@-7.797447,110.3654625,17z/data=!3m1!4b1!4m6!3m5!1s0x2e7a57416631ec63:0xed104c0d7b2878c2!8m2!3d-7.797447!4d110.3680374"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="map-link"
+              >Open in Google Maps <span class="arrow">→</span></a
+            >
           </div>
         </div>
+      </section>
+    </main>
 
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <span class="brand-name">Acrolia</span>
+            <p>A family homestay in Ketandan, one minute on foot from Malioboro Street, Yogyakarta.</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="footer-heading">Address</h3>
+            <p>Jl. Ketandan Wetan No.41<br />Yogyakarta, Indonesia</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="footer-heading">Contact</h3>
+            <ul>
+              <li><a href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation" target="_blank" rel="noopener noreferrer">WhatsApp +62 851-1975-3384</a></li>
+              <li><a href="https://www.booking.com/Share-b2XcSw" target="_blank" rel="noopener noreferrer">Booking.com</a></li>
+              <li><a href="https://www.airbnb.com/rooms/1575852373398861112?viralityEntryPoint=1&s=76" target="_blank" rel="noopener noreferrer">Airbnb</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3 class="footer-heading">Pages</h3>
+            <ul>
+              <li><a href="../index.html">Home</a></li>
+              <li><a href="gallery.html">Gallery</a></li>
+              <li><a href="about.html">About &amp; Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>&copy; Acrolia Homestay</span>
+          <span>Made by Felix</span>
+        </div>
       </div>
-    </div>
-  </section>
+    </footer>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-container">
-      <div class="footer-brand">Acrolia Homestay</div>
+    <a
+      href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="whatsapp-float"
+      aria-label="Contact via WhatsApp"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" /></svg>
+    </a>
 
-      <div class="footer-info">
-        <p class="footer-info-item">
-          <span class="info-icon">📍</span>
-          <span>Jl. Ketandan Wetan No.41, Daerah Istimewa Yogyakarta, Indonesia</span>
-        </p>
-        <p class="footer-info-item">
-          <span class="info-icon">📞</span>
-          <a href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation"
-            target="_blank" rel="noopener noreferrer" class="footer-wa-link">+62 851-1975-3384</a>
-        </p>
-      </div>
-
-      <div class="footer-copy">Made by Felix</div>
-    </div>
-  </footer>
-
-  <!-- Floating WhatsApp Button -->
-  <a href="https://wa.me/6285119753384?text=Hello%20Acrolia%20Homestay,%20I%20would%20like%20to%20inquire%20about%20reservation"
-    target="_blank" rel="noopener noreferrer" class="whatsapp-float" aria-label="Contact via WhatsApp">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-      <path
-        d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-    </svg>
-  </a>
-
-  <script src="../js/about.js"></script>
-</body>
-
+    <script src="../js/about.js"></script>
+    <script src="../js/tilt.js"></script>
+  </body>
 </html>
