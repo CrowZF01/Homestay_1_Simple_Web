@@ -274,22 +274,56 @@
               <span class="eyebrow">Guest reviews</span>
               <h2 class="section-title">What our guests say.</h2>
             </div>
-            <p class="lead reveal delay-1">
-              Reviews left by guests on Google, Booking.com and Airbnb.
-            </p>
-          </div>
-
-          <div class="reviews-single-wrapper reveal delay-1">
-            <div class="reviews-slider-single" id="reviewsSliderSingle">
-              <div class="reviews-track-single" id="reviewsTrackSingle">
-                <!-- Reviews are loaded from Supabase by js/main.js -->
-                <div class="review-loading" id="reviewLoading">
-                  <div class="review-loading-shimmer"></div>
-                  <div class="review-loading-shimmer short"></div>
-                  <div class="review-loading-shimmer shorter"></div>
-                </div>
-              </div>
+            <div class="reviews-sources reveal delay-1">
+              <p>Real reviews from our public listings. Read every one of them at the source:</p>
+              <ul>
+                <li>
+                  <a href="https://www.google.com/maps/place/Acrolia+Homestay+Malioboro/@-7.797447,110.3654625,17z/data=!3m1!4b1!4m6!3m5!1s0x2e7a57416631ec63:0xed104c0d7b2878c2!8m2!3d-7.797447!4d110.3680374" target="_blank" rel="noopener noreferrer" class="source-link source-link--google">
+                    <span class="rc-mark rc-mark--google" aria-hidden="true"><b>G</b></span> Google Maps <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://www.airbnb.com/rooms/1575852373398861112" target="_blank" rel="noopener noreferrer" class="source-link source-link--airbnb">
+                    <span class="rc-wordmark--airbnb">airbnb</span> <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://www.booking.com/Share-b2XcSw" target="_blank" rel="noopener noreferrer" class="source-link source-link--booking">
+                    <span class="rc-wordmark--booking">Booking<i>.com</i></span> <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              </ul>
             </div>
+          </div>
+        </div>
+
+        <div class="reviews-carousel reveal delay-1">
+          <div class="reviews-track" id="reviewsTrackSingle" tabindex="0" aria-label="Guest reviews, scroll sideways">
+            <!-- Reviews are loaded from Supabase by js/main.js -->
+            <div class="review-card review-card--loading" aria-hidden="true">
+              <div class="review-loading-shimmer"></div>
+              <div class="review-loading-shimmer short"></div>
+              <div class="review-loading-shimmer shorter"></div>
+            </div>
+            <div class="review-card review-card--loading" aria-hidden="true">
+              <div class="review-loading-shimmer"></div>
+              <div class="review-loading-shimmer short"></div>
+              <div class="review-loading-shimmer shorter"></div>
+            </div>
+            <div class="review-card review-card--loading" aria-hidden="true">
+              <div class="review-loading-shimmer"></div>
+              <div class="review-loading-shimmer short"></div>
+              <div class="review-loading-shimmer shorter"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="container reviews-controls">
+          <span class="reviews-hint">Swipe to see more</span>
+          <span class="reviews-counter" id="reviewsCounter"></span>
+          <div class="reviews-arrows">
+            <button class="arrow-btn" id="reviewsPrev" aria-label="Previous reviews">←</button>
+            <button class="arrow-btn" id="reviewsNext" aria-label="Next reviews">→</button>
           </div>
         </div>
       </section>

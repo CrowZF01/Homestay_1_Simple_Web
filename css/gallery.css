@@ -321,7 +321,26 @@ body.lightbox-open {
 }
 
 @media (max-width: 600px) {
+  /* Category links stay reachable while scrolling a long page */
+  .category-nav-bar {
+    position: sticky;
+    top: var(--nav-height);
+    z-index: 50;
+    background: rgba(248, 239, 228, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .category-nav {
+    margin-top: 2.5rem;
+  }
+
+  .category-nav ul {
+    gap: 1.5rem;
+  }
+
   .category-block {
+    scroll-margin-top: calc(var(--nav-height) + 56px);
     padding-top: 3.5rem;
   }
 

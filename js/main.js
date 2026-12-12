@@ -244,50 +244,97 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/'/g, '&#39;');
   }
 
+  // Where each review was posted, and the public listing it links back to
+  const REVIEW_SOURCES = {
+    google: {
+      name: 'Google',
+      posted: 'Posted on Google',
+      linkText: 'View on Google Maps',
+      url: 'https://www.google.com/maps/place/Acrolia+Homestay+Malioboro/@-7.797447,110.3654625,17z/data=!3m1!4b1!4m6!3m5!1s0x2e7a57416631ec63:0xed104c0d7b2878c2!8m2!3d-7.797447!4d110.3680374',
+      scale: 5
+    },
+    airbnb: {
+      name: 'Airbnb',
+      posted: 'Posted on Airbnb',
+      linkText: 'View on Airbnb',
+      url: 'https://www.airbnb.com/rooms/1575852373398861112',
+      scale: 5
+    },
+    booking: {
+      name: 'Booking.com',
+      posted: 'Posted on Booking.com',
+      linkText: 'View on Booking.com',
+      url: 'https://www.booking.com/Share-b2XcSw',
+      scale: 10
+    }
+  };
+
+  // Avatar colours, picked from the guest's name so each guest keeps the same one
+  const AVATAR_COLORS = ['#5C6BC0', '#00897B', '#E65100', '#6D4C41', '#8E24AA', '#2E7D32', '#C2185B', '#00838F'];
+
+  function avatarColor(name) {
+    let hash = 0;
+    for (const ch of String(name)) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+    return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+  }
+
+  // The score is stored inside platform_label, e.g. "Google 5.0 ★" or "Booking.com 10/10"
+  function parseScore(label, scale) {
+    const match = String(label || '').match(/(\d+(?:\.\d+)?)\s*(?:\/\s*10|★)/);
+    if (match) return parseFloat(match[1]);
+    return scale; // every review we display is a top score; fall back to the maximum
+  }
+
+  function starsHTML(score) {
+    const full = Math.round(score);
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+      html += `<svg class="rc-star${i <= full ? '' : ' is-empty'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.5 7.06.7-5.3 4.76 1.53 6.96L12 17.77l-6.23 3.65 1.53-6.96L2 9.7l7.06-.7z"/></svg>`;
+    }
+    return html;
+  }
+
+  function sourceMarkHTML(platform) {
+    if (platform === 'google') {
+      return '<span class="rc-mark rc-mark--google" aria-hidden="true"><b>G</b></span><span class="rc-source-name">Google</span>';
+    }
+    if (platform === 'airbnb') {
+      return '<span class="rc-source-name rc-wordmark--airbnb">airbnb</span>';
+    }
+    return '<span class="rc-source-name rc-wordmark--booking">Booking<i>.com</i></span>';
+  }
+
   function renderReviewCards(reviews) {
-    const totalReviews = reviews.length;
+    const cardsHTML = reviews.map((raw) => {
+      const platform = REVIEW_SOURCES[raw.platform] ? raw.platform : 'google';
+      const source = REVIEW_SOURCES[platform];
+      const score = parseScore(raw.platform_label, source.scale);
+      const text = escapeHTML(raw.review_full || raw.review_short).trim().replace(/^&quot;|&quot;$/g, '').trim();
+      const name = escapeHTML(raw.guest_name);
+      const initial = escapeHTML(raw.avatar_initial || String(raw.guest_name || '?').charAt(0));
+      const sub = escapeHTML(raw.guest_subtitle);
 
-    const cardsHTML = reviews.map((rawReview, index) => {
-      const needsReadMore = rawReview.review_short !== rawReview.review_full;
-      const review = {};
-      for (const key of ['platform', 'avatar_initial', 'guest_name', 'guest_subtitle', 'platform_label', 'review_short', 'review_full']) {
-        review[key] = escapeHTML(rawReview[key]);
-      }
-
-      const pad = (n) => String(n).padStart(2, '0');
+      const rating = platform === 'booking'
+        ? `<span class="rc-score" aria-label="Scored ${score} out of 10">${score % 1 === 0 ? score : score.toFixed(1)}</span><span class="rc-score-label">out of 10</span>`
+        : `<span class="rc-stars" aria-label="Rated ${score} out of 5">${starsHTML(score)}</span><span class="rc-score-text">${score.toFixed(1)}</span>`;
 
       return `
-        <article class="review-card-single">
-          <div class="review-side">
-            <div>
-              <span class="review-platform">${review.platform_label}</span>
-            </div>
-            <div class="review-author">
-              <div class="review-avatar avatar-${review.platform}" aria-hidden="true">${review.avatar_initial}</div>
-              <div class="review-user-details">
-                <span class="review-user-name">${review.guest_name}</span>
-                <span class="review-user-sub">${review.guest_subtitle}</span>
-              </div>
-            </div>
-            <div class="review-card-footer">
-              <div class="review-ctrl-arrows">
-                <button class="review-ctrl-btn prev reviewSinglePrev" aria-label="Previous review">←</button>
-                <button class="review-ctrl-btn next reviewSingleNext" aria-label="Next review">→</button>
-              </div>
-              <span class="review-count">${pad(index + 1)} / ${pad(totalReviews)}</span>
-            </div>
-          </div>
-
-          <div class="review-body">
-            <p class="review-text-short">
-              ${review.review_short}
-              ${needsReadMore ? '<button class="read-more-btn">Read more</button>' : ''}
-            </p>
-            <p class="review-text-full hidden">
-              ${review.review_full}
-              ${needsReadMore ? '<button class="read-less-btn">Read less</button>' : ''}
-            </p>
-          </div>
+        <article class="review-card review-card--${platform}">
+          <header class="rc-head">
+            <span class="rc-avatar" style="background:${avatarColor(raw.guest_name)}" aria-hidden="true">${initial}</span>
+            <span class="rc-who">
+              <span class="rc-name">${name}</span>
+              ${sub ? `<span class="rc-sub">${sub}</span>` : ''}
+            </span>
+            <span class="rc-source" title="${source.posted}">${sourceMarkHTML(platform)}</span>
+          </header>
+          <div class="rc-rating">${rating}</div>
+          <p class="rc-text">${text}</p>
+          <button class="rc-more" type="button" hidden>Read more</button>
+          <footer class="rc-foot">
+            <span>${source.posted}</span>
+            <a href="${source.url}" target="_blank" rel="noopener noreferrer">${source.linkText} ↗</a>
+          </footer>
         </article>
       `;
     }).join('');
@@ -296,109 +343,47 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function initReviewCarousel() {
-    const cardsSingle = document.querySelectorAll('.review-card-single');
-    if (cardsSingle.length === 0) return;
+    const cards = trackSingle.querySelectorAll('.review-card');
+    const prevBtn = document.getElementById('reviewsPrev');
+    const nextBtn = document.getElementById('reviewsNext');
+    const counter = document.getElementById('reviewsCounter');
+    if (cards.length === 0) return;
 
-    let currentSingleIndex = 0;
+    const step = () => cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(trackSingle).columnGap || 0);
 
-    function createSingleDots() {
-      cardsSingle.forEach(card => {
-        const dotsContainer = card.querySelector('.review-single-dots');
-        if (!dotsContainer) return;
-        dotsContainer.innerHTML = '';
-        cardsSingle.forEach((_, idx) => {
-          const dot = document.createElement('div');
-          dot.classList.add('review-dot');
-          if (idx === currentSingleIndex) dot.classList.add('active');
-          dot.addEventListener('click', () => {
-            currentSingleIndex = idx;
-            updateSlider();
-          });
-          dotsContainer.appendChild(dot);
-        });
-      });
+    function update() {
+      const index = Math.round(trackSingle.scrollLeft / step());
+      const maxScroll = trackSingle.scrollWidth - trackSingle.clientWidth;
+      if (counter) counter.textContent = `${Math.min(index + 1, cards.length)} / ${cards.length}`;
+      if (prevBtn) prevBtn.disabled = trackSingle.scrollLeft <= 2;
+      if (nextBtn) nextBtn.disabled = trackSingle.scrollLeft >= maxScroll - 2;
     }
 
-    function updateSlider() {
-      if (currentSingleIndex >= cardsSingle.length) currentSingleIndex = 0;
-      if (currentSingleIndex < 0) currentSingleIndex = cardsSingle.length - 1;
+    if (prevBtn) prevBtn.addEventListener('click', () => trackSingle.scrollBy({ left: -step(), behavior: 'smooth' }));
+    if (nextBtn) nextBtn.addEventListener('click', () => trackSingle.scrollBy({ left: step(), behavior: 'smooth' }));
 
-      trackSingle.style.transform = `translateX(-${currentSingleIndex * 100}%)`;
-
-      cardsSingle.forEach(card => {
-        const dotsContainer = card.querySelector('.review-single-dots');
-        if (dotsContainer) {
-          const dots = dotsContainer.querySelectorAll('.review-dot');
-          dots.forEach((dot, idx) => {
-            dot.classList.toggle('active', idx === currentSingleIndex);
-          });
-        }
-      });
-    }
-
-    document.querySelectorAll('.reviewSingleNext').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentSingleIndex = (currentSingleIndex + 1) % cardsSingle.length;
-        updateSlider();
-      });
-    });
-
-    document.querySelectorAll('.reviewSinglePrev').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentSingleIndex = (currentSingleIndex - 1 + cardsSingle.length) % cardsSingle.length;
-        updateSlider();
-      });
-    });
-
-    // Touch Swipe Support
-    let startX = 0;
-    let isDragging = false;
-
-    trackSingle.addEventListener('touchstart', (e) => {
-      startX = e.touches[0].clientX;
-      isDragging = true;
+    let scrollTimer = null;
+    trackSingle.addEventListener('scroll', () => {
+      if (scrollTimer) cancelAnimationFrame(scrollTimer);
+      scrollTimer = requestAnimationFrame(update);
     }, { passive: true });
-
-    trackSingle.addEventListener('touchend', (e) => {
-      if (!isDragging) return;
-      isDragging = false;
-      const endX = e.changedTouches[0].clientX;
-      const diffX = startX - endX;
-
-      if (Math.abs(diffX) > 35) {
-        if (diffX > 0) {
-          currentSingleIndex = (currentSingleIndex + 1) % cardsSingle.length;
-        } else {
-          currentSingleIndex = (currentSingleIndex - 1 + cardsSingle.length) % cardsSingle.length;
-        }
-        updateSlider();
-      }
-    }, { passive: true });
-
-    createSingleDots();
-    updateSlider();
+    window.addEventListener('resize', update);
+    update();
   }
 
+  // Long reviews are cut to a few lines; show "Read more" only where text is actually cut
   function initReadMoreToggle() {
-    document.querySelectorAll('.review-body').forEach(body => {
-      const readMoreBtn = body.querySelector('.read-more-btn');
-      const readLessBtn = body.querySelector('.read-less-btn');
-      const shortText = body.querySelector('.review-text-short');
-      const fullText = body.querySelector('.review-text-full');
+    trackSingle.querySelectorAll('.review-card').forEach((card) => {
+      const text = card.querySelector('.rc-text');
+      const btn = card.querySelector('.rc-more');
+      if (!text || !btn) return;
 
-      if (readMoreBtn && shortText && fullText) {
-        readMoreBtn.addEventListener('click', () => {
-          shortText.classList.add('hidden');
-          fullText.classList.remove('hidden');
-        });
-      }
+      if (text.scrollHeight > text.clientHeight + 2) btn.hidden = false;
 
-      if (readLessBtn && shortText && fullText) {
-        readLessBtn.addEventListener('click', () => {
-          fullText.classList.add('hidden');
-          shortText.classList.remove('hidden');
-        });
-      }
+      btn.addEventListener('click', () => {
+        const expanded = card.classList.toggle('is-expanded');
+        btn.textContent = expanded ? 'Show less' : 'Read more';
+      });
     });
   }
 
