@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#F8EFE4" />
+    <meta name="apple-mobile-web-app-title" content="Acrolia" />
+    <title>Buku tamu Acrolia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body>
+    <p class="boot" id="boot" role="status">Membuka buku tamu</p>
+
+    <!-- Masuk -->
+    <main class="login" id="login" hidden>
+      <h1>Buku tamu Acrolia</h1>
+      <p class="hint">Halaman ini khusus pemilik homestay. Cukup masuk sekali di HP ini.</p>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" inputmode="email" required />
+        <label for="password">Kata sandi</label>
+        <input id="password" type="password" autocomplete="current-password" required />
+        <p class="err" id="loginErr" role="alert" hidden></p>
+        <button class="btn main" type="submit">Masuk</button>
+      </form>
+    </main>
+
+    <div id="app" hidden>
+      <header>
+        <h1 id="title">Kalender</h1>
+        <button type="button" class="link" id="logout">Keluar</button>
+      </header>
+
+      <!-- Kalender -->
+      <main id="viewCalendar">
+        <div id="notices" role="status"></div>
+        <section class="card today" id="today"></section>
+
+        <section class="card" aria-labelledby="calName">
+          <div class="monthnav">
+            <button type="button" class="arrow" id="calPrev" aria-label="Bulan sebelumnya">‹</button>
+            <h2 id="calName"></h2>
+            <button type="button" class="arrow" id="calNext" aria-label="Bulan berikutnya">›</button>
+          </div>
+          <div id="month"></div>
+          <ul class="key">
+            <li class="own">Dicoret sendiri</li>
+            <li class="booking">Booking.com</li>
+            <li class="airbnb">Airbnb</li>
+          </ul>
+        </section>
+        <p class="hint">
+          <b>Ketuk tanggal kosong untuk mencoretnya.</b> Tanggal dari Booking.com dan Airbnb terisi sendiri dan
+          hanya bisa diubah di aplikasi mereka.
+        </p>
+
+        <h2 class="listhead" id="listHead"></h2>
+        <div id="stays"></div>
+      </main>
+
+      <!-- Uang masuk -->
+      <main id="viewMoney" hidden>
+        <section class="card">
+          <div class="monthnav">
+            <button type="button" class="arrow" id="monPrev" aria-label="Bulan sebelumnya">‹</button>
+            <h2 id="monName"></h2>
+            <button type="button" class="arrow" id="monNext" aria-label="Bulan berikutnya">›</button>
+          </div>
+          <div id="total"></div>
+        </section>
+        <button type="button" class="btn main" id="addMoney">Catat uang masuk</button>
+        <p class="hint">
+          Diisi sendiri setiap ada uang masuk. Booking.com dan Airbnb tidak mengirim jumlah uangnya ke sini, jadi
+          lihat angkanya di aplikasi mereka.
+        </p>
+        <div id="moneyList"></div>
+        <section class="card" id="year"></section>
+      </main>
+
+      <nav aria-label="Halaman">
+        <button type="button" data-view="calendar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8" /></svg>
+          Kalender
+        </button>
+        <button type="button" data-view="money">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18v11H3zM6.5 6.5v11M17.5 6.5v11M12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z" /></svg>
+          Uang masuk
+        </button>
+      </nav>
+    </div>
+
+    <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+    <p class="toast" id="toast" role="status"></p>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+      integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
+      crossorigin="anonymous"
+    ></script>
+    <script src="/connection/supabase.js"></script>
+    <script src="/js/admin.js"></script>
+  </body>
+</html>

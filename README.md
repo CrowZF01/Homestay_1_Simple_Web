@@ -56,7 +56,16 @@ Designed with elegant typography (*Cormorant Garamond* & *Plus Jakarta Sans*), r
 - Custom touch-swipe gesture support (`touchstart` / `touchend`) on review and image sliders.
 - Animated mobile navigation drawer with custom toggle buttons.
 
-### ⚡ 6. High Performance (60 FPS Native)
+### 📅 6. Live Availability Calendar
+- Read-only: shows which nights are taken, merged from Booking.com, Airbnb and the dates the owner crossed out. Nothing is booked or paid on the website.
+- If a calendar can't be read, the page says so instead of showing booked dates as free.
+
+### 📒 7. Owner's Guest Book (`/admin`)
+- Mobile-first page in Indonesian, behind a login. Booking.com and Airbnb dates fill in automatically and are locked; the owner crosses out other dates by hand.
+- Warns when a crossed-out date can still be booked on Booking.com or Airbnb, or clashes with an Airbnb guest.
+- Income log, entered by the owner, with totals per month, per source and per year.
+
+### ⚡ 8. High Performance (60 FPS Native)
 - Zero framework bloat (Vanilla JS & Modern CSS3).
 - **Intersection Observer API** for scroll-triggered fade-in animations.
 
@@ -77,16 +86,27 @@ Designed with elegant typography (*Cormorant Garamond* & *Plus Jakarta Sans*), r
 
 ```text
 Homestay_1_Simple_Web/
+├── admin/
+│   └── index.html           # Owner's guest book
+├── api/                     # Vercel Functions
+│   ├── availability.js      # GET /api/availability: taken dates for guests
+│   ├── owner-calendar.js    # GET /api/owner-calendar: dates per platform, owner only
+│   ├── _sources.js          # Reads Booking.com, Airbnb and Supabase
+│   └── _ical.js             # iCal parser and date merging
 ├── assets/                  # High-resolution media & image assets
 ├── connection/
 │   └── supabase.js          # Supabase client setup & safe initialization
 ├── css/
 │   ├── base.css             # Shared tokens, header, footer, buttons (all pages)
 │   ├── main.css             # Home page (hero, amenities, rooms, location, reviews, booking)
+│   ├── availability.css     # Availability calendar
+│   ├── admin.css            # Owner's guest book
 │   ├── gallery.css          # Gallery grids & lightbox
 │   └── about.css            # About story, contact & map
 ├── js/
 │   ├── main.js              # Home page carousel, review renderer, scroll observer
+│   ├── availability.js      # Read-only calendar
+│   ├── admin.js             # Owner's guest book
 │   ├── gallery.js           # Category carousels & Lightbox modal controller
 │   ├── about.js             # About page interactions
 │   └── tilt.js              # 3D tilt for framed photos (mouse devices only)
@@ -94,6 +114,11 @@ Homestay_1_Simple_Web/
 │   ├── gallery.html         # Photo gallery page
 │   ├── about.html           # Property info, amenities, and location guide
 │   └── review.html          # Detailed review page
+├── supabase/
+│   └── owner.sql            # Tables and access rules for the guest book
+├── tests/
+│   ├── preview.js           # Local preview with sample dates
+│   └── availability.test.js # node --test tests/availability.test.js
 ├── index.html               # Main landing page
 └── README.md                # Project documentation
 ```
@@ -175,6 +200,34 @@ To prevent Supabase Free Tier projects from automatically pausing after 7 days o
 - **Schedule**: Triggers automatically every 3 days (`cron: '0 0 */3 * *'`).
 - **Manual Trigger**: Can be run manually from the GitHub Actions tab (`workflow_dispatch`).
 - **Action**: Sends a lightweight GET request (`/rest/v1/reviews?select=id&limit=1`) to keep the Supabase database active.
+
+---
+
+## 📅 Availability Calendar Setup
+
+The calendar links are private: anyone who has one can see the bookings. Keep them in Vercel, never in this repository.
+
+| Environment variable | Where to get the link | Required |
+|---|---|---|
+| `ICAL_BOOKING` | Booking.com extranet > Calendar > Sync calendars > export link (choose booked **and closed** dates) | Yes |
+| `ICAL_AIRBNB` | Airbnb > Calendar > Availability > Connect calendars > Connect to another website | Yes |
+
+Add them in **Vercel > Project > Settings > Environment Variables**, then redeploy.
+
+**Also connect Booking.com and Airbnb to each other.** The website only shows dates; that connection is what blocks them on the platforms. Dates crossed out in `/admin` are not sent there: the owner closes them in the Booking.com or Airbnb app, and the guest book reminds them.
+
+The merged result is cached for about 15 minutes. Each platform refreshes on its own schedule, so a new booking can take a few hours to appear.
+`/api` runs on Vercel, not in Live Server. To see the calendar locally with made-up dates, run `node tests/preview.js` and open `http://localhost:4173`.
+
+---
+
+## 📒 Owner's Guest Book Setup
+
+1. Supabase > **Authentication > Users > Add user > Create new user**: the owner's email and a strong password, with *Auto Confirm User* on.
+2. Supabase > **SQL Editor**: paste [`supabase/owner.sql`](supabase/owner.sql), change the email near the bottom to the owner's, and run it.
+3. Open `/admin` on the live site and log in.
+
+Only accounts listed in the `owners` table can read or change anything; the website itself only receives the taken dates. To reset a password, use Supabase > Authentication > Users.
 
 ---
 

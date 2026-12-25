@@ -1,0 +1,235 @@
+/* ==========================================================================
+   AVAILABILITY CALENDAR (index.html) — shared tokens live in base.css
+   ========================================================================== */
+
+.availability {
+  background: var(--sand);
+}
+
+.availability-grid {
+  display: grid;
+  grid-template-columns: 4fr 7fr;
+  gap: 4.5rem;
+  align-items: start;
+}
+
+.availability-intro .section-title {
+  margin-bottom: 1.5rem;
+}
+
+.availability-book {
+  margin-top: 2rem;
+}
+
+/* --------------------------------------------------------------------------
+   Calendar
+   -------------------------------------------------------------------------- */
+.calendar {
+  position: relative;
+  padding: 1.75rem;
+  background: var(--paper);
+  border-radius: var(--radius-photo);
+}
+
+.calendar-nav {
+  position: absolute;
+  top: 1.4rem;
+  left: 1.75rem;
+  right: 1.75rem;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.calendar-nav .arrow-btn {
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+}
+
+.calendar-nav .arrow-btn:disabled {
+  pointer-events: none;
+}
+
+.calendar-months {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.month {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.month caption {
+  height: 44px;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 38px;
+  font-variant-numeric: lining-nums;
+}
+
+.month th {
+  padding-bottom: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.month td {
+  height: 46px;
+  padding: 1px 0;
+  text-align: center;
+}
+
+.day {
+  display: block;
+  height: 44px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+.day.is-past {
+  font-weight: 400;
+  color: rgba(102, 80, 69, 0.45);
+}
+
+.day.is-today {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.day.is-booked,
+.key--booked {
+  color: var(--muted);
+  font-weight: 400;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  background: var(--sand);
+}
+
+.calendar.is-loading .month tbody {
+  opacity: 0.4;
+}
+
+.calendar-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.calendar .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.calendar-key {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.calendar-key[hidden] {
+  display: none;
+}
+
+.key {
+  display: inline-block;
+  min-width: 2rem;
+  margin-right: 0.35rem;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.key--free {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.calendar-status {
+  flex: 1 1 18rem;
+  max-width: 28rem;
+}
+
+/* Calendars could not be read: dates are unknown, so they must not look free */
+.calendar.is-offline .day {
+  font-weight: 400;
+}
+
+.calendar.is-offline .calendar-status {
+  max-width: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .availability-grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  /* On a phone: heading, calendar, then the button */
+  .availability-intro {
+    display: contents;
+  }
+
+  .availability-intro > .eyebrow {
+    order: 1;
+    margin-bottom: -1.75rem;
+  }
+
+  .availability-intro > .section-title {
+    order: 2;
+    margin-bottom: -1.25rem;
+  }
+
+  .availability-intro > .lead {
+    order: 3;
+  }
+
+  .calendar {
+    order: 4;
+  }
+
+  .availability-book {
+    order: 5;
+    margin-top: 0;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .calendar {
+    padding: 1rem 0.75rem;
+  }
+
+  .calendar-nav {
+    top: 0.65rem;
+    left: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .calendar-foot {
+    padding-inline: 0.25rem;
+  }
+}
