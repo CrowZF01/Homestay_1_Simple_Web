@@ -42,6 +42,9 @@
     view: 'calendar',
     calMonth: today.slice(0, 7) + '-01',
     monMonth: today.slice(0, 7) + '-01',
+    mode: 'month',      // Keuangan: month | year | todo
+    filter: 'all',      // all | due | salah satu SOURCES
+    newest: true,       // urutan daftar di Keuangan
     book: [],           // catatan pemilik, satu baris per tamu
     feeds: null         // { booking: { ok, stays }, airbnb: { ok, stays } }; null = belum terbaca
   };
@@ -315,36 +318,72 @@
   const owed = (r) => (r.paid ? 0 : Math.max(0, (r.amount || 0) - (r.dp || 0)));
   const status = (r) => (r.paid ? 'Lunas' : r.dp ? `DP ${rupiah(r.dp)}, kurang ${rupiah(owed(r))}` : 'Belum lunas');
 
-  function renderMoney() {
-    const month = state.monMonth;
-    const rows = state.book.filter((r) => inMonth(r.check_in, month));
+  // Satu daftar: catatan pemilik, dan tamu dari kalender yang harganya belum dicatat
+  const entries = () => [
+    ...state.book.map((row) => ({ row, start: row.check_in, end: row.check_out, source: row.source })),
+    ...blocks().filter((b) => !b.row)
+  ].sort((a, b) => (a.start < b.start ? -1 : 1));
+  const noPrice = (x) => !x.row || x.row.amount === null;
+  const isDue = (x) => noPrice(x) || !x.row.paid;
+
+  function entryHTML(x) {
+    const { row } = x;
+    const right = noPrice(x) ? 'Isi harga'
+      : `${rupiah(row.amount)}<small class="${row.paid ? 'paid' : 'due'}">${row.paid ? 'Lunas' : row.dp ? `Kurang ${rupiah(owed(row))}` : 'Belum lunas'}</small>`;
+    return `<button type="button" class="row ${x.source}${noPrice(x) ? ' todo' : ''}" ${row ? `data-row="${row.id}"` : `data-block="${x.start}"`}>
+      <span class="date"><b>${Number(x.start.slice(8))}</b><small>${monthShort(x.start)}</small></span>
+      <span><strong>${esc(row?.name || SOURCES[x.source])}</strong><span class="sub">${row?.name ? SOURCES[x.source] + ', ' : ''}${range(x.start, x.end)}${state.mode === 'todo' && x.start.slice(0, 4) !== today.slice(0, 4) ? ', ' + x.start.slice(0, 4) : ''}</span></span>
+      <span class="end">${right}</span></button>`;
+  }
+
+  const splitHTML = (rows) => {
     const total = sum(rows);
+    return `<ul class="split">${Object.keys(SOURCES).map((key) => [key, rows.filter((r) => r.source === key)]).filter(([, list]) => list.length)
+      .sort((a, b) => sum(b[1]) - sum(a[1]))
+      .map(([key, list]) => `<li><p class="line"><span>${SOURCES[key]}, ${nightCount(list)} malam</span><b>${rupiah(sum(list))}</b></p>
+        <div class="meter ${key}"><i style="width:${total ? (sum(list) / total) * 100 : 0}%"></i></div></li>`).join('')}</ul>`;
+  };
+
+  function renderMoney() {
+    const { mode } = state;
+    const all = entries();
+    const due = all.filter(isDue);
+    $('todoCount').textContent = due.length || '';
+    document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+    $('moneyCard').hidden = mode === 'todo';
+    $('filters').hidden = $('listBar').hidden = mode !== 'month';
+    if (mode === 'month') renderMonth(all);
+    else if (mode === 'year') renderYear();
+    else renderTodo(due);
+  }
+
+  function renderMonth(all) {
+    const month = state.monMonth;
+    const here = all.filter((x) => inMonth(x.start, month));
+    const match = (key) => here.filter((x) => key === 'all' || (key === 'due' ? isDue(x) : x.source === key));
+    const shown = match(state.filter);
+    const rows = shown.filter((x) => x.row).map((x) => x.row);
     const unpaid = rows.reduce((n, r) => n + owed(r), 0);
+    const missing = shown.filter(noPrice).length;
     $('monName').textContent = monthYear(month);
     $('monPrev').disabled = month <= firstMonth();
     $('monNext').disabled = month >= addMonths(today, 24);
+    $('total').innerHTML = `<p class="amount">${rupiah(sum(rows))}</p>
+      <p class="hint">${shown.length} tamu, ${shown.reduce((n, x) => n + nights(x.start, x.end), 0)} malam${missing ? `, ${missing} belum ada harganya` : ''}</p>
+      ${unpaid ? `<p class="unpaid">Belum lunas ${rupiah(unpaid)}</p>` : ''}`;
 
-    const bySource = Object.keys(SOURCES).map((key) => [key, rows.filter((r) => r.source === key)]).filter(([, list]) => list.length)
-      .sort((a, b) => sum(b[1]) - sum(a[1]));
-    $('total').innerHTML = `
-      <p class="amount">${rupiah(total)}</p>
-      <p class="hint">${rows.length ? `${rows.length} tamu, ${nightCount(rows)} malam` : 'Belum ada catatan di bulan ini.'}</p>
-      ${unpaid ? `<p class="unpaid">Belum lunas ${rupiah(unpaid)}</p>` : ''}
-      ${bySource.length ? `<ul class="split">${bySource.map(([key, list]) => `<li><p class="line"><span>${SOURCES[key]}, ${nightCount(list)} malam</span><b>${rupiah(sum(list))}</b></p>
-        <div class="meter ${key}"><i style="width:${total ? (sum(list) / total) * 100 : 0}%"></i></div></li>`).join('')}</ul>` : ''}`;
+    // Saringan yang kosong di bulan ini tidak ditampilkan, kecuali sedang dipilih
+    const names = { all: 'Semua', due: 'Perlu diurus', ...SOURCES };
+    $('filters').innerHTML = Object.entries(names)
+      .filter(([key]) => key === 'all' || key === state.filter || match(key).length)
+      .map(([key, name]) => `<button type="button" data-filter="${key}" aria-pressed="${key === state.filter}">${name} <small>${match(key).length}</small></button>`).join('');
+    $('sort').textContent = state.newest ? 'Terbaru di atas' : 'Terlama di atas';
+    $('moneyList').innerHTML = (state.newest ? [...shown].reverse() : shown).map(entryHTML).join('')
+      || `<p class="empty">${here.length ? 'Tidak ada yang cocok dengan saringan ini.' : 'Belum ada tamu di bulan ini.'}</p>`;
+  }
 
-    const rest = blocks().filter((b) => !b.row && inMonth(b.start, month));
-    $('unrecorded').innerHTML = rest.length ? `<h2 class="listhead">Belum dicatat</h2>
-      ${rest.map((b) => `<button type="button" class="row todo ${b.source}" data-block="${b.start}">
-        <span class="date"><b>${Number(b.start.slice(8))}</b><small>${monthShort(b.start)}</small></span>
-        <span><strong>${SOURCES[b.source]}</strong><span class="sub">${range(b.start, b.end)}</span></span>
-        <span class="end">Isi harga</span></button>`).join('')}` : '';
-
-    $('moneyList').innerHTML = rows.length ? `<h2 class="listhead">Catatan ${monthShort(month)}</h2>` + rows.map((r) => `<button type="button" class="row ${r.source}" data-row="${r.id}">
-      <span class="date"><b>${Number(r.check_in.slice(8))}</b><small>${monthShort(r.check_in)}</small></span>
-      <span><strong>${esc(r.name || SOURCES[r.source])}</strong><span class="sub">${r.name ? SOURCES[r.source] + ', ' : ''}${range(r.check_in, r.check_out)}</span></span>
-      <span class="end">${r.amount === null ? 'Isi harga' : rupiah(r.amount)}<small class="${r.paid ? 'paid' : 'due'}">${r.paid ? 'Lunas' : r.dp ? `Kurang ${rupiah(owed(r))}` : 'Belum lunas'}</small></span></button>`).join('') : '';
-
+  function renderYear() {
+    const month = state.monMonth;
     const year = month.slice(0, 4);
     const inYear = state.book.filter((r) => r.check_in.slice(0, 4) === year);
     const months = Array.from({ length: 12 }, (_, i) => {
@@ -353,10 +392,25 @@
       return [first, sum(list), nightCount(list)];
     });
     const most = Math.max(1, ...months.map(([, n]) => n));
-    $('year').innerHTML = `<h2>Sepanjang ${year}</h2><p class="hint">Total ${rupiah(sum(inYear))} dari ${nightCount(inYear)} malam. Ketuk bulan untuk melihat isinya.</p>
-      <div class="months">${months.map(([first, n, count]) => `<button type="button" data-month="${first}"${first === month ? ' aria-current="true"' : ''}>
+    $('monName').textContent = year;
+    $('monPrev').disabled = year <= firstMonth().slice(0, 4);
+    $('monNext').disabled = year >= addMonths(today, 24).slice(0, 4);
+    $('total').innerHTML = `<p class="amount">${rupiah(sum(inYear))}</p>
+      <p class="hint">${inYear.length} tamu, ${nightCount(inYear)} malam</p>${inYear.length ? splitHTML(inYear) : ''}`;
+    $('moneyList').innerHTML = `<section class="card year"><p class="hint">Ketuk bulan untuk melihat tamunya.</p>
+      <div class="months">${months.map(([first, n, count]) => `<button type="button" data-month="${first}"${inMonth(first, today) ? ' aria-current="true"' : ''}>
         <span>${monthShort(first)}</span><span class="meter"><i style="width:${(n / most) * 100}%"></i></span>
-        <span class="num zero">${count ? count + ' mlm' : ''}</span><span class="num${n ? '' : ' zero'}">${n ? rupiah(n) : 'belum ada'}</span></button>`).join('')}</div>`;
+        <span class="num zero">${count ? count + ' mlm' : ''}</span><span class="num${n ? '' : ' zero'}">${n ? rupiah(n) : 'belum ada'}</span></button>`).join('')}</div></section>`;
+  }
+
+  // Lintas bulan, yang paling dekat tanggalnya di atas
+  function renderTodo(due) {
+    const price = due.filter(noPrice);
+    const pay = due.filter((x) => !noPrice(x));
+    const part = (title, hint, list) => (list.length ? `<h2 class="listhead">${title}</h2><p class="hint">${hint}</p>${list.map(entryHTML).join('')}` : '');
+    $('moneyList').innerHTML = part('Belum ada harganya', 'Tamu dari kalender atau catatan yang harganya belum diisi.', price)
+      + part('Belum lunas', `Total yang belum masuk ${rupiah(pay.reduce((n, x) => n + owed(x.row), 0))}. Kalau sudah dibayar, ketuk lalu centang "Sudah lunas".`, pay)
+      || '<p class="empty">Semua tamu sudah ada harganya dan sudah lunas.</p>';
   }
 
   const dots = (n) => (n === null || n === undefined ? '' : Number(n).toLocaleString('id-ID'));
@@ -369,7 +423,7 @@
         <label for="amount">Harga total</label>
         <div class="money"><span aria-hidden="true">Rp</span><input id="amount" inputmode="numeric" autocomplete="off" maxlength="14" value="${dots(r.amount)}" /></div>
         <label class="check"><input type="checkbox" id="paid"${r.paid ? ' checked' : ''} /><span>Sudah lunas</span></label>
-        <div id="dpBox"><label for="dp">DP yang sudah masuk <small>(kosongkan kalau tidak ada)</small></label>
+        <div id="dpBox"><label for="dp">DP yang sudah masuk <small>(kalau ada)</small></label>
           <div class="with"><input id="dp" inputmode="numeric" autocomplete="off" maxlength="14" value="${dots(r.dp)}" /><button type="button" class="btn" id="half">50%</button></div></div>
         <fieldset><legend>Dari mana</legend><div class="chips">${Object.entries(SOURCES).map(([key, name]) =>
           `<label><input type="radio" name="source" value="${key}"${key === r.source ? ' checked' : ''} /><span>${name}</span></label>`).join('')}</div></fieldset>
@@ -388,8 +442,8 @@
         <textarea id="note" maxlength="300">${esc(r.note)}</textarea>
         <p class="hint">Misalnya "extra bed 3" atau "late check-out 450.000".</p>
         <p class="err" id="formErr" role="alert" hidden></p>
-        <div class="actions"><button class="btn main" type="submit">Simpan</button>
-        ${r.id ? '<button type="button" class="btn danger" id="del">Hapus catatan</button>' : ''}</div>
+        ${r.id ? '<div class="actions"><button type="button" class="btn danger" id="del">Hapus catatan</button></div>' : ''}
+        <div class="save"><button class="btn main" type="submit">Simpan</button></div>
       </form>`);
 
     const update = () => {
@@ -427,7 +481,7 @@
       if (row.dp && row.dp > (row.amount || 0)) throw new Error('DP lebih besar dari harga total. Cek lagi angkanya.');
       await ask(r.id ? db.from('bookings').update(row).eq('id', r.id) : db.from('bookings').insert(row));
       await loadBook();
-      if (state.view === 'money') state.monMonth = row.check_in.slice(0, 7) + '-01';
+      if (state.view === 'money' && state.mode === 'month') state.monMonth = row.check_in.slice(0, 7) + '-01';
       render();
       sheet.close();
       toast('Tersimpan.');
@@ -526,13 +580,25 @@
       const b = blockAt(block.dataset.block);
       bookForm({ check_in: b.start, check_out: b.end, source: b.source });
     }
-    if (month) { state.monMonth = month.dataset.month; render(); window.scrollTo(0, 0); }
+    if (month) { Object.assign(state, { mode: 'month', filter: 'all', monMonth: month.dataset.month }); render(); window.scrollTo(0, 0); }
+    const mode = e.target.closest('[data-mode]');
+    const filter = e.target.closest('[data-filter]');
+    if (mode) { state.mode = mode.dataset.mode; render(); window.scrollTo(0, 0); }
+    if (filter) {
+      const left = $('filters').scrollLeft;
+      state.filter = filter.dataset.filter;
+      render();
+      $('filters').scrollLeft = left;
+      $('filters').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+    }
   });
   const step = (id, key, n) => $(id).addEventListener('click', () => { state[key] = addMonths(state[key], n); render(); });
   step('calPrev', 'calMonth', -1);
   step('calNext', 'calMonth', 1);
-  step('monPrev', 'monMonth', -1);
-  step('monNext', 'monMonth', 1);
+  const stepMoney = (n) => { state.monMonth = addMonths(state.monMonth, state.mode === 'year' ? 12 * n : n); render(); };
+  $('monPrev').addEventListener('click', () => stepMoney(-1));
+  $('monNext').addEventListener('click', () => stepMoney(1));
+  $('sort').addEventListener('click', () => { state.newest = !state.newest; render(); });
   $('addMoney').addEventListener('click', () => {
     const start = inMonth(today, state.monMonth) ? today : state.monMonth;
     bookForm({ check_in: start, check_out: addDays(start, 1), source: 'offline' });

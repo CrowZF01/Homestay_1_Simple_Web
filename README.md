@@ -63,7 +63,7 @@ Designed with elegant typography (*Cormorant Garamond* & *Plus Jakarta Sans*), r
 ### 📒 7. Owner's Guest Book (`/admin`)
 - Mobile-first page in Indonesian, behind a login, with two views.
 - **Calendar**: fills in automatically from Booking.com and Airbnb, view only. Dates are closed or changed in their apps.
-- **Finances**: price, down payment and paid status per stay, entered by the owner. Stays from the calendar without a price are listed first. Totals per month, source and year.
+- **Finances**: price, down payment and paid status per stay, entered by the owner. Stays from the calendar without a price are listed first. Month view with filters, year view, and a list of everything still missing a price or payment.
 - Warns when a recorded stay can still be booked on both platforms, or when its dates differ from Airbnb.
 
 ### ⚡ 8. High Performance (60 FPS Native)
