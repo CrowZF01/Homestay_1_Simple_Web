@@ -142,8 +142,8 @@ button.day:active { background: var(--sand); }
 .filters button { flex: none; min-height: 44px; padding: 0 14px; font-size: 0.95rem; font-weight: 600; background: var(--paper); border: 1.5px solid var(--field); border-radius: 22px; }
 .filters button[aria-pressed='true'] { color: #fff; background: var(--terracotta); border-color: var(--terracotta); }
 .filters small { margin-left: 2px; font-size: 0.85rem; font-weight: 400; }
-.listbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.btn.add { width: auto; min-height: 44px; padding: 0 16px; font-size: 0.95rem; }
+#other .link { display: block; padding: 0; }
+fieldset .hint { margin-top: 8px; font-size: 0.9rem; }
 #moneyList .listhead { margin: 20px 4px 2px; }
 #moneyList .listhead + .hint { margin: 0 4px 10px; }
 .year { margin-top: 12px; }

@@ -153,17 +153,20 @@
   const feedAt = (site, day, guestOnly) =>
     state.feeds?.[site].stays.find((s) => s.start <= day && day < s.end && (!guestOnly || s.guest));
 
-  // Booking.com dan Airbnb saling menutup tanggal, jadi satu tamu bisa muncul di dua kalender.
-  // Yang ditampilkan: catatan pemilik, lalu tamu Airbnb, lalu Booking.com, lalu tanggal yang ditutup di Airbnb.
+  // Dari mana tamunya, kalau belum dicatat pemilik:
+  // - "Reserved" di Airbnb: tamu Airbnb.
+  // - Diblokir di Airbnb: pemilik sendiri yang menutupnya, jadi dianggap tamu offline.
+  // - Hanya ada di Booking.com: tamu Booking.com. Airbnb ikut menutup tanggalnya, tapi tidak
+  //   menuliskan tutupan titipan itu di kalendernya, jadi tidak tertukar dengan yang di atas.
   function nightAt(day) {
     const row = state.book.find((b) => b.check_in <= day && day < b.check_out);
     if (row) return { source: row.source, key: 'c' + row.id, row };
     const guest = feedAt('airbnb', day, true);
     if (guest) return { source: 'airbnb', key: 'a' + guest.start, feed: guest };
+    const blocked = feedAt('airbnb', day);
+    if (blocked) return { source: 'offline', key: 't' + blocked.start, feed: blocked };
     const booking = feedAt('booking', day);
-    if (booking) return { source: 'booking', key: 'b' + booking.start, feed: booking };
-    const closed = feedAt('airbnb', day);
-    return closed ? { source: 'airbnb', key: 't' + closed.start, feed: closed } : null;
+    return booking ? { source: 'booking', key: 'b' + booking.start, feed: booking } : null;
   }
 
   /** Semua malam terisi, yang berurutan milik satu tamu jadi satu batang. */
@@ -183,6 +186,11 @@
     return list;
   }
 
+  const HINTS = {
+    airbnb: '',
+    offline: 'Tanggal ini kamu blokir di Airbnb, jadi dianggap tamu offline.',
+    booking: 'Tanggal ini tertutup di Booking.com. Ganti kalau tamunya dari Agoda, atau kamu sendiri yang menutupnya.'
+  };
   const blockAt = (day) => blocks().find((b) => b.start <= day && day < b.end);
   const blockName = (b) => b.row?.name || SOURCES[b.source];
   const airbnbGuest = (from, to) => state.feeds?.airbnb.stays.find((s) => s.guest && s.start < to && from < s.end);
@@ -290,8 +298,7 @@
     const b = blockAt(day);
     const { row } = b;
     const guest = b.source === 'airbnb' ? airbnbGuest(b.start, b.end) : null;
-    const closedOnly = b.feed && b.source === 'airbnb' && !guest;
-    openSheet(esc(row?.name) || (closedOnly ? 'Ditutup di Airbnb' : `Terisi, ${SOURCES[b.source]}`), `
+    openSheet(esc(row?.name) || `Terisi, ${SOURCES[b.source]}`, `
       <dl>${row?.name ? `<div><dt>Dari</dt><dd>${SOURCES[b.source]}</dd></div>` : ''}
       <div><dt>Datang</dt><dd>${longDay(b.start)}</dd></div>
       <div><dt>Pulang</dt><dd>${longDay(b.end)}</dd></div>
@@ -300,12 +307,12 @@
       ${row ? `<div><dt>Harga</dt><dd>${row.amount === null ? 'belum diisi' : rupiah(row.amount)}</dd></div>
       <div><dt>Status</dt><dd>${status(row)}</dd></div>` : ''}
       ${row?.note ? `<div><dt>Catatan</dt><dd>${esc(row.note)}</dd></div>` : ''}</dl>
-      ${b.feed ? `<p class="hint">Terisi otomatis dari ${SOURCES[b.source]}. Perubahan tanggal dan pembatalan dilakukan di aplikasinya, lalu ikut berubah di sini dalam beberapa jam.</p>` : ''}
+      ${b.feed ? `<p class="hint">Terisi otomatis. ${HINTS[b.source]} Perubahan tanggal dan pembatalan dilakukan di aplikasi ${b.source === 'booking' ? 'Booking.com' : 'Airbnb'}, lalu ikut berubah di sini dalam beberapa jam.</p>` : ''}
       <div class="actions">
         <button type="button" class="btn main" id="edit">${row ? 'Ubah catatan' : 'Catat harganya'}</button>
         ${guest?.link ? `<a class="btn" href="${esc(guest.link)}" target="_blank" rel="noopener noreferrer">Buka reservasi di Airbnb</a>` : ''}
       </div>`);
-    $('edit').onclick = () => bookForm(row || { check_in: b.start, check_out: b.end, source: b.source });
+    $('edit').onclick = () => bookForm(row || toRecord(b));
   }
 
   /* ==== Keuangan ==== */
@@ -323,6 +330,7 @@
     ...state.book.map((row) => ({ row, start: row.check_in, end: row.check_out, source: row.source })),
     ...blocks().filter((b) => !b.row)
   ].sort((a, b) => (a.start < b.start ? -1 : 1));
+  const toRecord = (b) => ({ check_in: b.start, check_out: b.end, source: b.source, hint: HINTS[b.source] });
   const noPrice = (x) => !x.row || x.row.amount === null;
   const isDue = (x) => noPrice(x) || !x.row.paid;
 
@@ -351,7 +359,7 @@
     $('todoCount').textContent = due.length || '';
     document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
     $('moneyCard').hidden = mode === 'todo';
-    $('filters').hidden = $('listBar').hidden = mode !== 'month';
+    $('filters').hidden = $('sort').hidden = $('other').hidden = mode !== 'month';
     if (mode === 'month') renderMonth(all);
     else if (mode === 'year') renderYear();
     else renderTodo(due);
@@ -408,7 +416,7 @@
     const price = due.filter(noPrice);
     const pay = due.filter((x) => !noPrice(x));
     const part = (title, hint, list) => (list.length ? `<h2 class="listhead">${title}</h2><p class="hint">${hint}</p>${list.map(entryHTML).join('')}` : '');
-    $('moneyList').innerHTML = part('Belum ada harganya', 'Tamu dari kalender atau catatan yang harganya belum diisi.', price)
+    $('moneyList').innerHTML = part('Belum ada harganya', 'Ketuk untuk mengisi harganya.', price)
       + part('Belum lunas', `Total yang belum masuk ${rupiah(pay.reduce((n, x) => n + owed(x.row), 0))}. Kalau sudah dibayar, ketuk lalu centang "Sudah lunas".`, pay)
       || '<p class="empty">Semua tamu sudah ada harganya dan sudah lunas.</p>';
   }
@@ -420,13 +428,13 @@
     let count = nights(r.check_in, r.check_out);
     openSheet(r.id ? 'Ubah catatan' : 'Catat tamu', `
       <form id="form">
+        <fieldset><legend>Dari mana</legend><div class="chips">${Object.entries(SOURCES).map(([key, name]) =>
+          `<label><input type="radio" name="source" value="${key}"${key === r.source ? ' checked' : ''} /><span>${name}</span></label>`).join('')}</div>${r.hint ? `<p class="hint">${r.hint}</p>` : ''}</fieldset>
         <label for="amount">Harga total</label>
         <div class="money"><span aria-hidden="true">Rp</span><input id="amount" inputmode="numeric" autocomplete="off" maxlength="14" value="${dots(r.amount)}" /></div>
         <label class="check"><input type="checkbox" id="paid"${r.paid ? ' checked' : ''} /><span>Sudah lunas</span></label>
         <div id="dpBox"><label for="dp">DP yang sudah masuk <small>(kalau ada)</small></label>
           <div class="with"><input id="dp" inputmode="numeric" autocomplete="off" maxlength="14" value="${dots(r.dp)}" /><button type="button" class="btn" id="half">50%</button></div></div>
-        <fieldset><legend>Dari mana</legend><div class="chips">${Object.entries(SOURCES).map(([key, name]) =>
-          `<label><input type="radio" name="source" value="${key}"${key === r.source ? ' checked' : ''} /><span>${name}</span></label>`).join('')}</div></fieldset>
         <label for="in">Datang tanggal</label>
         <input id="in" type="date" value="${r.check_in}" required />
         <p class="label" id="nightsLabel">Berapa malam</p>
@@ -576,10 +584,7 @@
     const block = e.target.closest('[data-block]');
     const month = e.target.closest('[data-month]');
     if (row) bookForm(state.book.find((r) => r.id === Number(row.dataset.row)));
-    if (block) {
-      const b = blockAt(block.dataset.block);
-      bookForm({ check_in: b.start, check_out: b.end, source: b.source });
-    }
+    if (block) bookForm(toRecord(blockAt(block.dataset.block)));
     if (month) { Object.assign(state, { mode: 'month', filter: 'all', monMonth: month.dataset.month }); render(); window.scrollTo(0, 0); }
     const mode = e.target.closest('[data-mode]');
     const filter = e.target.closest('[data-filter]');
