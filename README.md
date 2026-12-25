@@ -57,13 +57,14 @@ Designed with elegant typography (*Cormorant Garamond* & *Plus Jakarta Sans*), r
 - Animated mobile navigation drawer with custom toggle buttons.
 
 ### 📅 6. Live Availability Calendar
-- Read-only: shows which nights are taken, merged from Booking.com, Airbnb and the dates the owner crossed out. Nothing is booked or paid on the website.
+- Read-only: shows which nights are taken, merged from Booking.com, Airbnb and the owner's records. Nothing is booked or paid on the website.
 - If a calendar can't be read, the page says so instead of showing booked dates as free.
 
 ### 📒 7. Owner's Guest Book (`/admin`)
-- Mobile-first page in Indonesian, behind a login. Booking.com and Airbnb dates fill in automatically and are locked; the owner crosses out other dates by hand.
-- Warns when a crossed-out date can still be booked on Booking.com or Airbnb, or clashes with an Airbnb guest.
-- Income log, entered by the owner, with totals per month, per source and per year.
+- Mobile-first page in Indonesian, behind a login, with two views.
+- **Calendar**: fills in automatically from Booking.com and Airbnb, view only. Dates are closed or changed in their apps.
+- **Finances**: price, down payment and paid status per stay, entered by the owner. Stays from the calendar without a price are listed first. Totals per month, source and year.
+- Warns when a recorded stay can still be booked on both platforms, or when its dates differ from Airbnb.
 
 ### ⚡ 8. High Performance (60 FPS Native)
 - Zero framework bloat (Vanilla JS & Modern CSS3).
@@ -214,7 +215,7 @@ The calendar links are private: anyone who has one can see the bookings. Keep th
 
 Add them in **Vercel > Project > Settings > Environment Variables**, then redeploy.
 
-**Also connect Booking.com and Airbnb to each other.** The website only shows dates; that connection is what blocks them on the platforms. Dates crossed out in `/admin` are not sent there: the owner closes them in the Booking.com or Airbnb app, and the guest book reminds them.
+**Also connect Booking.com and Airbnb to each other.** The website only shows dates; that connection is what blocks them on the platforms. For offline guests the owner closes the dates in the Booking.com or Airbnb app, and they appear here automatically.
 
 The merged result is cached for about 15 minutes. Each platform refreshes on its own schedule, so a new booking can take a few hours to appear.
 `/api` runs on Vercel, not in Live Server. To see the calendar locally with made-up dates, run `node tests/preview.js` and open `http://localhost:4173`.
@@ -224,7 +225,7 @@ The merged result is cached for about 15 minutes. Each platform refreshes on its
 ## 📒 Owner's Guest Book Setup
 
 1. Supabase > **Authentication > Users > Add user > Create new user**: the owner's email and a strong password, with *Auto Confirm User* on.
-2. Supabase > **SQL Editor**: paste [`supabase/owner.sql`](supabase/owner.sql), change the email near the bottom to the owner's, and run it.
+2. Supabase > **SQL Editor**: paste [`supabase/owner.sql`](supabase/owner.sql), change the email near the bottom to the owner's, and run it. After later changes to that file, run it again; the email step is skipped once an owner exists.
 3. Open `/admin` on the live site and log in.
 
 Only accounts listed in the `owners` table can read or change anything; the website itself only receives the taken dates. To reset a password, use Supabase > Authentication > Users.

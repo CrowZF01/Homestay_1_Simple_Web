@@ -35,8 +35,7 @@ function parseDate(value) {
 }
 
 /** Isi file .ics -> [{ start, end }], end = tanggal check-out (malamnya kosong).
-    withGuest menambahkan guest: true kalau kalendernya menyebut ada tamu, bukan sekadar ditutup.
-    Hanya Airbnb yang membedakannya ("Reserved"); Booking.com menulis "CLOSED" untuk keduanya. */
+    withGuest menambahkan keterangan untuk pemilik, lihat guestInfo. */
 function parseIcs(text, withGuest = false) {
   if (!/BEGIN:VCALENDAR/i.test(text) || !/END:VCALENDAR/i.test(text)) {
     // Link yang salah atau kedaluwarsa sering membalas halaman HTML. Jangan dianggap "kosong".
@@ -63,7 +62,7 @@ function parseIcs(text, withGuest = false) {
     if (name === 'END') {
       if (event && value.trim().toUpperCase() === 'VEVENT') {
         const stay = toStay(event);
-        if (stay) stays.push(withGuest ? { ...stay, guest: /^reserved/i.test((event.SUMMARY || '').trim()) } : stay);
+        if (stay) stays.push(withGuest ? { ...stay, ...guestInfo(event) } : stay);
         event = null;
       } else if (event) depth--;
       continue;
@@ -71,6 +70,17 @@ function parseIcs(text, withGuest = false) {
     if (event && depth === 0) event[name] = value;
   }
   return stays;
+}
+
+/** guest: true kalau ada tamu, bukan sekadar ditutup. Hanya Airbnb yang membedakannya ("Reserved")
+    dan menyertakan link reservasi; Booking.com menulis "CLOSED" untuk keduanya. */
+function guestInfo(event) {
+  const info = { guest: /^reserved/i.test((event.SUMMARY || '').trim()) };
+  const link = /https:\/\/www\.airbnb\.[a-z.]{2,6}\/hosting\/reservations\/details\/[A-Za-z0-9]+/.exec(event.DESCRIPTION || '');
+  const phone = /Last 4 Digits\):\s*(\d{4})(?!\d)/i.exec(event.DESCRIPTION || '');
+  if (link) info.link = link[0];
+  if (phone) info.phone = phone[1];
+  return info;
 }
 
 function toStay(event) {

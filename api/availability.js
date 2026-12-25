@@ -1,7 +1,7 @@
 /* ==========================================================================
    GET /api/availability
    Untuk pengunjung website: rentang tanggal yang sudah terisi, tanpa nama dan
-   tanpa sumbernya. Gabungan Booking.com, Airbnb, dan tanggal yang dicoret pemilik.
+   tanpa sumbernya. Gabungan Booking.com, Airbnb, dan tanggal di catatan pemilik (/admin).
 
    Kalau satu sumber gagal dibaca, endpoint ini membalas error, bukan data separuh:
    lebih baik website bilang "tanya kami" daripada menampilkan tanggal terisi sebagai kosong.

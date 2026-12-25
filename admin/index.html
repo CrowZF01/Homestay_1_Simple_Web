@@ -51,22 +51,18 @@
             <button type="button" class="arrow" id="calNext" aria-label="Bulan berikutnya">›</button>
           </div>
           <div id="month"></div>
-          <ul class="key">
-            <li class="own">Dicoret sendiri</li>
-            <li class="booking">Booking.com</li>
-            <li class="airbnb">Airbnb</li>
-          </ul>
+          <ul class="key" id="calKey"></ul>
         </section>
         <p class="hint">
-          <b>Ketuk tanggal kosong untuk mencoretnya.</b> Tanggal dari Booking.com dan Airbnb terisi sendiri dan
-          hanya bisa diubah di aplikasi mereka.
+          <b>Kalender ini terisi sendiri dari Booking.com dan Airbnb.</b> Ketuk tanggal terisi untuk melihat tamunya.
+          Untuk menutup tanggal, lakukan di aplikasi Booking.com atau Airbnb seperti biasa.
         </p>
 
         <h2 class="listhead" id="listHead"></h2>
-        <div id="stays"></div>
+        <div id="guests"></div>
       </main>
 
-      <!-- Uang masuk -->
+      <!-- Keuangan -->
       <main id="viewMoney" hidden>
         <section class="card">
           <div class="monthnav">
@@ -76,12 +72,12 @@
           </div>
           <div id="total"></div>
         </section>
-        <button type="button" class="btn main" id="addMoney">Catat uang masuk</button>
-        <p class="hint">
-          Diisi sendiri setiap ada uang masuk. Booking.com dan Airbnb tidak mengirim jumlah uangnya ke sini, jadi
-          lihat angkanya di aplikasi mereka.
-        </p>
+        <div id="unrecorded"></div>
         <div id="moneyList"></div>
+        <button type="button" class="btn" id="addMoney">Catat tamu lain</button>
+        <p class="hint">
+          Harga diisi sendiri, karena Booking.com dan Airbnb tidak mengirimnya ke sini. Tamu dihitung di bulan datangnya.
+        </p>
         <section class="card" id="year"></section>
       </main>
 
@@ -92,7 +88,7 @@
         </button>
         <button type="button" data-view="money">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18v11H3zM6.5 6.5v11M17.5 6.5v11M12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z" /></svg>
-          Uang masuk
+          Keuangan
         </button>
       </nav>
     </div>

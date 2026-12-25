@@ -29,7 +29,7 @@ const SAMPLES = {
 };
 process.env.ICAL_BOOKING = `http://127.0.0.1:${PORT}/_contoh/${failing ? 'tidak-ada' : 'booking'}.ics`;
 process.env.ICAL_AIRBNB = `http://127.0.0.1:${PORT}/_contoh/airbnb.ics`;
-process.env.SUPABASE_URL = `http://127.0.0.1:${PORT}/_contoh`; // hanya untuk /api: coretan contoh
+process.env.SUPABASE_URL = `http://127.0.0.1:${PORT}/_contoh`; // hanya untuk /api: catatan contoh
 const iso = (n) => day(n).replace(/(....)(..)(..)/, '$1-$2-$3');
 SAMPLES['/_contoh/rest/v1/rpc/booked_dates'] = JSON.stringify([{ check_in: iso(14), check_out: iso(15) }, { check_in: iso(40), check_out: iso(42) }]);
 SAMPLES['/_contoh/rest/v1/rpc/is_owner'] = 'true';

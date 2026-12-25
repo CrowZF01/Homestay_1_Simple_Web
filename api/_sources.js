@@ -1,6 +1,6 @@
 /* ==========================================================================
    Sumber tanggal terisi: kalender Booking.com dan Airbnb (iCal), dan tanggal
-   yang dicoret pemilik di /admin (Supabase).
+   di catatan pemilik di /admin (Supabase).
 
    Link .ics bersifat rahasia dan disimpan di Vercel > Settings > Environment Variables:
      ICAL_BOOKING    link ekspor dari Booking.com
@@ -51,7 +51,7 @@ function callDatabase(fn, token) {
   });
 }
 
-/** Tanggal yang dicoret pemilik: [{ start, end }], tanpa nama dan catatan. */
+/** Tanggal di catatan pemilik: [{ start, end }], tanpa nama dan harga. */
 async function readOwnerDates() {
   const res = await callDatabase('booked_dates');
   if (res.status === 404 && (await res.json().catch(() => ({}))).code === 'PGRST202') {

@@ -23,9 +23,14 @@ test('tanggal check-out tetap kosong', () => {
 
 test('tamu Airbnb dibedakan dari tanggal yang hanya ditutup', () => {
   const closed = cal(['DTSTART;VALUE=DATE:20270201', 'DTEND;VALUE=DATE:20270203', 'SUMMARY:Airbnb (Not available)']);
-  assert.equal(parseIcs(airbnb, true)[0].guest, true);
+  assert.deepEqual(parseIcs(airbnb, true)[0], {
+    start: '2027-01-12', end: '2027-01-14', guest: true, phone: '0000',
+    link: 'https://www.airbnb.com/hosting/reservations/details/CONTOH'
+  });
   assert.equal(parseIcs(closed, true)[0].guest, false);
   assert.equal(parseIcs(booking, true)[0].guest, false);
+  const foreign = cal(['DTSTART;VALUE=DATE:20270201', 'SUMMARY:Reserved', 'DESCRIPTION:Reservation URL: https://www.airbnb.com.contoh.net/hosting/reservations/details/X']);
+  assert.equal(parseIcs(foreign, true)[0].link, undefined);
 });
 
 test('event seharian Google yang berstatus Free tetap dihitung terisi', () => {
@@ -120,7 +125,7 @@ async function call(env, { method = 'GET', to = handler, token } = {}) {
   return out;
 }
 
-test('endpoint menggabungkan kalender dan coretan pemilik, dan hanya membalas tanggal', async () => {
+test('endpoint menggabungkan kalender dan catatan pemilik, dan hanya membalas tanggal', async () => {
   const ev = (a, b, extra = []) => cal([`DTSTART;VALUE=DATE:${compact(future(a))}`, `DTEND;VALUE=DATE:${compact(future(b))}`, ...extra]);
   feeds['/b.ics'] = ev(10, 12);
   feeds['/a.ics'] = ev(12, 14, ['DESCRIPTION:Phone Number (Last 4 Digits): 9876']);
@@ -154,7 +159,7 @@ test('belum diatur = 503, metode lain = 405', async () => {
   assert.equal((await call({}, { method: 'POST' })).status, 405);
 });
 
-test('coretan pemilik tidak terbaca = error, bukan dianggap kosong', async () => {
+test('catatan pemilik tidak terbaca = error, bukan dianggap kosong', async () => {
   feeds['/a.ics'] = feeds['/b.ics'] = cal();
   const env = { ICAL_BOOKING: base + '/b.ics', ICAL_AIRBNB: base + '/a.ics' };
   database['/rest/v1/rpc/booked_dates'] = () => [500, {}];
@@ -179,7 +184,7 @@ test('kalender pemilik: satu yang gagal ditandai, yang lain tetap dikirim', asyn
   assert.equal(r.status, 200);
   assert.deepEqual(r.body, {
     booking: { ok: false, stays: [] },
-    airbnb: { ok: true, stays: [{ start: '2027-01-12', end: '2027-01-14', guest: true }] }
+    airbnb: { ok: true, stays: parseIcs(airbnb, true) }
   });
   assert.match(r.headers['cache-control'], /no-store/);
   assert.doesNotMatch(r.logs.join(), /rahasia-token/);

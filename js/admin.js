@@ -1,7 +1,7 @@
 /* ==========================================================================
    BUKU TAMU PEMILIK (/admin)
-   - Kalender: tanggal dari Booking.com dan Airbnb (terkunci) dan yang dicoret sendiri.
-   - Uang masuk: dicatat sendiri oleh pemilik.
+   - Kalender: otomatis dari Booking.com dan Airbnb, hanya untuk dilihat.
+   - Keuangan: harga, DP, dan pelunasan per tamu, dicatat pemilik.
    Data disimpan di Supabase; aturan siapa boleh apa ada di supabase/owner.sql.
    ========================================================================== */
 'use strict';
@@ -30,22 +30,20 @@
     timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
   }).format(new Date());
 
-  const rupiah = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+  const rupiah = (n) => 'Rp\u00a0' + Number(n).toLocaleString('id-ID');
   // Semua teks dari database lewat sini sebelum masuk ke halaman
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
   const SITES = { booking: 'Booking.com', airbnb: 'Airbnb' };
-  const PAYERS = { whatsapp: 'WhatsApp / langsung', booking: 'Booking.com', airbnb: 'Airbnb', agoda: 'Agoda', lain: 'Lainnya' };
+  const SOURCES = { booking: 'Booking.com', airbnb: 'Airbnb', offline: 'Offline', agoda: 'Agoda' };
 
   let today = jakartaToday();
   const state = {
     view: 'calendar',
     calMonth: today.slice(0, 7) + '-01',
     monMonth: today.slice(0, 7) + '-01',
-    stays: [],
-    feeds: null,        // { booking: { ok, stays }, airbnb: { ok, stays } }; null = belum terbaca
-    income: [],         // satu tahun, sesuai incomeYear
-    incomeYear: null
+    book: [],           // catatan pemilik, satu baris per tamu
+    feeds: null         // { booking: { ok, stays }, airbnb: { ok, stays } }; null = belum terbaca
   };
 
   /* ==== Koneksi ==== */
@@ -63,7 +61,7 @@
     const { data, error } = await query;
     if (!error) return data;
     const known = {
-      '23P01': 'Tanggal ini bertabrakan dengan yang sudah kamu coret. Cek lagi kalendernya.',
+      '23P01': 'Sebagian tanggal ini sudah ada di catatan lain. Cek lagi tanggalnya.',
       PGRST205: 'Tabelnya belum dibuat di Supabase. Jalankan supabase/owner.sql dulu.',
       42501: 'Akun ini tidak punya izin mengubah buku tamu.'
     }[error.code];
@@ -71,8 +69,9 @@
     throw new Error(known || 'Gagal tersambung. Cek internet, lalu coba lagi.');
   }
 
-  async function loadStays() {
-    state.stays = await ask(db.from('stays').select('*').gte('check_out', addMonths(today, -12)).order('check_in'));
+  async function loadBook() {
+    state.book = await ask(db.from('bookings').select('*').order('check_in', { ascending: false }).limit(1000));
+    state.book.reverse();
     blockCache = null;
   }
 
@@ -87,15 +86,6 @@
       state.feeds = { booking: { ok: false, stays: [] }, airbnb: { ok: false, stays: [] } };
     }
     blockCache = null;
-  }
-
-  async function loadIncome(year) {
-    const rows = await ask(db.from('income').select('*')
-      .gte('paid_on', `${year}-01-01`).lte('paid_on', `${year}-12-31`)
-      .order('paid_on', { ascending: false }).order('id', { ascending: false }));
-    if (year !== state.monMonth.slice(0, 4)) return; // sudah pindah tahun lagi
-    state.income = rows;
-    state.incomeYear = year;
   }
 
   /* ==== Masuk dan keluar ==== */
@@ -123,7 +113,7 @@
 
   async function refresh() {
     today = jakartaToday();
-    await loadStays();
+    await loadBook();
     render();
     loadFeeds().then(render);
   }
@@ -150,38 +140,37 @@
 
   $('logout').addEventListener('click', async () => {
     await db.auth.signOut({ scope: 'local' });
-    Object.assign(state, { stays: [], feeds: null, income: [], incomeYear: null });
+    Object.assign(state, { book: [], feeds: null });
     blockCache = null;
     showLogin();
   });
 
   /* ==== Kalender ==== */
 
-  const label = (s) => s.name || 'Dicoret';
-  const manualAt = (day) => state.stays.find((s) => s.check_in <= day && day < s.check_out);
   const feedAt = (site, day, guestOnly) =>
     state.feeds?.[site].stays.find((s) => s.start <= day && day < s.end && (!guestOnly || s.guest));
 
   // Booking.com dan Airbnb saling menutup tanggal, jadi satu tamu bisa muncul di dua kalender.
-  // Yang ditampilkan: coretan sendiri, lalu tamu Airbnb, lalu Booking.com, lalu tanggal yang ditutup di Airbnb.
+  // Yang ditampilkan: catatan pemilik, lalu tamu Airbnb, lalu Booking.com, lalu tanggal yang ditutup di Airbnb.
   function nightAt(day) {
-    const own = manualAt(day);
-    if (own) return { type: 'own', key: 'own' + own.id, stay: own };
+    const row = state.book.find((b) => b.check_in <= day && day < b.check_out);
+    if (row) return { source: row.source, key: 'c' + row.id, row };
     const guest = feedAt('airbnb', day, true);
-    if (guest) return { type: 'airbnb', key: 'a' + guest.start, stay: guest };
+    if (guest) return { source: 'airbnb', key: 'a' + guest.start, feed: guest };
     const booking = feedAt('booking', day);
-    if (booking) return { type: 'booking', key: 'b' + booking.start, stay: booking };
+    if (booking) return { source: 'booking', key: 'b' + booking.start, feed: booking };
     const closed = feedAt('airbnb', day);
-    return closed ? { type: 'airbnb', key: 'c' + closed.start, stay: closed } : null;
+    return closed ? { source: 'airbnb', key: 't' + closed.start, feed: closed } : null;
   }
 
-  /** Semua malam terisi, yang berurutan milik satu booking jadi satu batang. */
+  /** Semua malam terisi, yang berurutan milik satu tamu jadi satu batang. */
   let blockCache = null; // dikosongkan setiap datanya berubah
   function blocks() {
     if (blockCache) return blockCache;
     const list = [];
+    const first = state.book[0]?.check_in;
     const to = addDays(today, 760);
-    for (let day = addDays(today, -400); day < to; day = addDays(day, 1)) {
+    for (let day = first && first < today ? first : addDays(today, -30); day < to; day = addDays(day, 1)) {
       const night = nightAt(day);
       const last = list[list.length - 1];
       if (night && last?.key === night.key && last.end === day) last.end = addDays(day, 1);
@@ -191,24 +180,17 @@
     return list;
   }
 
-  const blockName = (b) => (b.type === 'own' ? label(b.stay) : SITES[b.type]);
+  const blockAt = (day) => blocks().find((b) => b.start <= day && day < b.end);
+  const blockName = (b) => b.row?.name || SOURCES[b.source];
+  const airbnbGuest = (from, to) => state.feeds?.airbnb.stays.find((s) => s.guest && s.start < to && from < s.end);
 
-  // Situs yang belum menutup tanggal coretan ini, supaya pemilik tahu masih bisa dipesan di sana
-  const openOn = (s) => Object.keys(SITES).filter((site) => {
-    if (!state.feeds?.[site].ok) return false;
-    for (let day = s.check_in < today ? today : s.check_in; day < s.check_out; day = addDays(day, 1)) {
-      if (!feedAt(site, day)) return true;
+  // Tercatat ada tamu, tapi ada malam yang masih bisa dipesan orang lain di kedua situs
+  function stillOpen(row) {
+    if (!state.feeds || Object.values(state.feeds).some((f) => !f.ok)) return false;
+    for (let day = row.check_in < today ? today : row.check_in; day < row.check_out; day = addDays(day, 1)) {
+      if (!feedAt('booking', day) && !feedAt('airbnb', day)) return true;
     }
     return false;
-  });
-  const siteNames = (list) => list.map((site) => SITES[site]).join(' dan ');
-
-  function airbnbGuestIn(from, to) {
-    for (let day = from; day < to; day = addDays(day, 1)) {
-      const guest = feedAt('airbnb', day, true);
-      if (guest) return guest;
-    }
-    return null;
   }
 
   function weekHTML(week) {
@@ -216,9 +198,10 @@
       if (!day) return '<span></span>';
       const night = nightAt(day);
       const cls = ['day', day < today && 'past', day === today && 'now'].filter(Boolean).join(' ');
-      const off = day < today && !night;
-      return `<button type="button" class="${cls}" data-day="${day}"${off ? ' disabled' : ''}
-        aria-label="${longDay(day)}, ${night ? 'terisi, ' + esc(blockName(night)) : 'kosong'}"><b>${Number(day.slice(8))}</b></button>`;
+      const number = `<b>${Number(day.slice(8))}</b>`;
+      return night
+        ? `<button type="button" class="${cls}" data-day="${day}" aria-label="${longDay(day)}, terisi, ${esc(blockName(night))}">${number}</button>`
+        : `<span class="${cls}">${number}</span>`;
     }).join('');
 
     const first = week.findIndex(Boolean);
@@ -231,7 +214,7 @@
       const left = begins ? first + nights(start, b.start) + 0.5 : first;
       const right = ends ? first + nights(start, b.end) + 0.5 : last + 1;
       if (right <= left) return '';
-      const cls = ['bar', b.type, begins && 'a', ends && 'z', b.end <= today && 'gone'].filter(Boolean).join(' ');
+      const cls = ['bar', b.source, begins && 'a', ends && 'z', b.end <= today && 'gone'].filter(Boolean).join(' ');
       return `<span class="${cls}" style="left:calc(${(left / 7) * 100}% + ${begins ? 2 : 0}px);width:calc(${((right - left) / 7) * 100}% - ${(begins ? 2 : 0) + (ends ? 2 : 0)}px)">${right - left >= 1 ? esc(blockName(b)) : ''}</span>`;
     }).join('');
     return `<div class="week">${cells}${bars}</div>`;
@@ -252,23 +235,30 @@
     const out = [];
     const broken = Object.keys(SITES).filter((site) => !state.feeds[site].ok);
     if (broken.length) {
-      out.push(`<p class="notice"><b>Kalender ${siteNames(broken)} sedang tidak terbaca.</b> Tanggal dari sana tidak terlihat di sini. Cek aplikasinya dulu sebelum menerima tamu.</p>`);
+      out.push(`<p class="notice"><b>Kalender ${broken.map((site) => SITES[site]).join(' dan ')} sedang tidak terbaca.</b> Tanggal dari sana tidak terlihat di sini. Cek aplikasinya dulu sebelum menerima tamu.</p>`);
     }
-    for (const s of state.stays.filter((x) => x.check_out > today)) {
-      const guest = airbnbGuestIn(s.check_in, s.check_out);
-      if (guest) out.push(`<p class="notice"><b>Ada tanggal bentrok.</b> ${esc(label(s))} (${shortDay(s.check_in)} sampai ${shortDay(s.check_out)}) bertabrakan dengan tamu Airbnb (${shortDay(guest.start)} sampai ${shortDay(guest.end)}).</p>`);
+    for (const row of state.book.filter((b) => b.check_out > today)) {
+      const dates = `${shortDay(row.check_in)} sampai ${shortDay(row.check_out)}`;
+      const guest = airbnbGuest(row.check_in, row.check_out);
+      if (guest && (guest.end !== row.check_out || (guest.start !== row.check_in && guest.start > today))) {
+        out.push(`<p class="notice"><b>Tanggalnya beda dengan Airbnb.</b> Di catatan ${dates}, di Airbnb ${shortDay(guest.start)} sampai ${shortDay(guest.end)}. Kalau tamunya mengubah tanggal, perbaiki catatannya.</p>`);
+      } else if (stillOpen(row)) {
+        out.push(`<p class="notice"><b>${dates} masih bisa dipesan orang lain.</b> Sudah ada di catatan, tapi belum tertutup di Booking.com dan Airbnb. Tutup tanggalnya di sana, atau hapus catatannya kalau tamunya batal.</p>`);
+      }
     }
     return out.join('');
   }
 
   function todayHTML() {
-    const now = blocks().find((b) => b.start <= today && today < b.end);
-    if (now) return `<p>Malam ini terisi</p><p class="big">${esc(blockName(now))}</p><p>Sampai ${longDay(now.end)}.</p>`;
+    const now = blockAt(today);
+    if (now) return `<p>Malam ini terisi</p><p class="big">${esc(blockName(now))}</p><p>Pulang ${longDay(now.end)}.</p>`;
     const unsure = !state.feeds || Object.values(state.feeds).some((f) => !f.ok);
     const next = blocks().find((b) => b.start > today);
-    return `<p>Malam ini</p><p class="big">${unsure ? 'Belum ada catatan' : 'Rumah kosong'}</p>
+    return `<p>Malam ini</p><p class="big">${unsure ? 'Belum diketahui' : 'Rumah kosong'}</p>
       <p>${next ? `Berikutnya: ${esc(blockName(next))}, ${longDay(next.start)}.` : 'Belum ada tamu berikutnya.'}</p>`;
   }
+
+  const firstMonth = () => (state.book[0] && state.book[0].check_in < today ? state.book[0].check_in : today).slice(0, 7) + '-01';
 
   function renderCalendar() {
     const month = state.calMonth;
@@ -276,210 +266,171 @@
     $('notices').innerHTML = noticesHTML();
     $('today').innerHTML = todayHTML();
     $('calName').textContent = monthYear(month);
-    $('calPrev').disabled = month <= addMonths(today, -12);
+    $('calPrev').disabled = month <= firstMonth();
     $('calNext').disabled = month >= addMonths(today, 12);
     $('month').innerHTML = monthHTML(month);
 
+    $('calKey').innerHTML = Object.entries(SOURCES)
+      .filter(([key]) => key !== 'agoda' || state.book.some((b) => b.source === 'agoda'))
+      .map(([key, name]) => `<li class="${key}">${name}</li>`).join('');
+
     const list = blocks().filter((b) => b.start < next && b.end > month && b.end > today);
-    $('listHead').textContent = `Terisi di ${monthYear(month)}`;
-    $('stays').innerHTML = list.map((b) => {
-      const missing = b.type === 'own' ? openOn(b.stay) : [];
-      const sub = `${nights(b.start, b.end)} malam, pulang ${shortDay(b.end)}`;
-      return `<button type="button" class="row ${b.type}" data-day="${b.start}">
+    $('listHead').hidden = next <= today;
+    $('listHead').textContent = `Tamu di ${monthYear(month)}`;
+    $('guests').innerHTML = list.map((b) => `<button type="button" class="row ${b.source}" data-day="${b.start}">
         <span class="date"><b>${Number(b.start.slice(8))}</b><small>${monthShort(b.start)}</small></span>
-        <span><strong>${esc(blockName(b))}</strong><span class="sub">${sub}</span>${missing.length ? `<span class="todo">Masih bisa dipesan di ${siteNames(missing)}</span>` : ''}</span>
-        <span aria-hidden="true">›</span></button>`;
-    }).join('') || '<p class="empty">Belum ada tanggal terisi.</p>';
+        <span><strong>${esc(blockName(b))}</strong><span class="sub">${b.row?.name ? SOURCES[b.source] + ', ' : ''}${nights(b.start, b.end)} malam, pulang ${shortDay(b.end)}</span></span>
+        <span aria-hidden="true">›</span></button>`).join('') || (next <= today ? '' : '<p class="empty">Belum ada tanggal terisi.</p>');
   }
 
   function openDay(day) {
-    const night = nightAt(day);
-    if (!night) return stayForm({ check_in: day, check_out: addDays(day, 1), name: '', note: '' });
-    if (night.type === 'own') return stayDetail(night.stay);
-    const site = SITES[night.type];
-    const block = blocks().find((b) => b.start <= day && day < b.end);
-    const closedOnly = night.type === 'airbnb' && !night.stay.guest;
-    openSheet(closedOnly ? 'Ditutup di Airbnb' : `Terisi di ${site}`, `
-      <dl><div><dt>Datang</dt><dd>${longDay(block.start)}</dd></div>
-      <div><dt>Pulang</dt><dd>${longDay(block.end)}</dd></div>
-      <div><dt>Lama</dt><dd>${nights(block.start, block.end)} malam</dd></div></dl>
-      <p class="hint"><b>Terisi otomatis dan tidak bisa diubah di sini.</b> Kalau ada perubahan atau pembatalan, lakukan di aplikasi ${site}. Kalender ini akan ikut berubah dalam beberapa jam. Nama tamunya juga hanya ada di sana.</p>`);
-  }
-
-  function stayDetail(s) {
-    const missing = s.check_out > today ? openOn(s) : [];
-    const shut = Object.keys(SITES).filter((site) => state.feeds?.[site].ok && !missing.includes(site));
-    openSheet(esc(label(s)), `
-      <dl><div><dt>Datang</dt><dd>${longDay(s.check_in)}</dd></div>
-      <div><dt>Pulang</dt><dd>${longDay(s.check_out)}</dd></div>
-      <div><dt>Lama</dt><dd>${nights(s.check_in, s.check_out)} malam</dd></div>
-      ${s.note ? `<div><dt>Catatan</dt><dd>${esc(s.note)}</dd></div>` : ''}</dl>
-      ${missing.length ? `<p class="notice soft"><b>Tutup juga di ${siteNames(missing)}.</b> Tanggal ini masih terlihat kosong di sana, jadi orang lain masih bisa memesannya. Kalau baru saja ditutup, tunggu beberapa jam.</p>` : ''}
-      ${!missing.length && shut.length && s.check_out > today ? `<p class="hint">Sudah tertutup juga di ${siteNames(shut)}.</p>` : ''}
+    const b = blockAt(day);
+    const { row } = b;
+    const guest = b.source === 'airbnb' ? airbnbGuest(b.start, b.end) : null;
+    const closedOnly = b.feed && b.source === 'airbnb' && !guest;
+    openSheet(esc(row?.name) || (closedOnly ? 'Ditutup di Airbnb' : `Terisi, ${SOURCES[b.source]}`), `
+      <dl>${row?.name ? `<div><dt>Dari</dt><dd>${SOURCES[b.source]}</dd></div>` : ''}
+      <div><dt>Datang</dt><dd>${longDay(b.start)}</dd></div>
+      <div><dt>Pulang</dt><dd>${longDay(b.end)}</dd></div>
+      <div><dt>Lama</dt><dd>${nights(b.start, b.end)} malam</dd></div>
+      ${guest?.phone ? `<div><dt>Nomor HP</dt><dd>berakhiran ${esc(guest.phone)}</dd></div>` : ''}
+      ${row ? `<div><dt>Harga</dt><dd>${row.amount === null ? 'belum diisi' : rupiah(row.amount)}</dd></div>
+      <div><dt>Status</dt><dd>${status(row)}</dd></div>` : ''}
+      ${row?.note ? `<div><dt>Catatan</dt><dd>${esc(row.note)}</dd></div>` : ''}</dl>
+      ${b.feed ? `<p class="hint">Terisi otomatis dari ${SOURCES[b.source]}. Perubahan tanggal dan pembatalan dilakukan di aplikasinya, lalu ikut berubah di sini dalam beberapa jam.</p>` : ''}
       <div class="actions">
-        <button type="button" class="btn" id="edit">Ubah</button>
-        <button type="button" class="btn" id="paid">Catat uang masuk dari tamu ini</button>
-        <button type="button" class="btn danger" id="del">Hapus coretan</button>
+        <button type="button" class="btn main" id="edit">${row ? 'Ubah catatan' : 'Catat harganya'}</button>
+        ${guest?.link ? `<a class="btn" href="${esc(guest.link)}" target="_blank" rel="noopener noreferrer">Buka reservasi di Airbnb</a>` : ''}
       </div>`);
-    $('edit').onclick = () => stayForm(s);
-    $('paid').onclick = () => { setView('money'); moneyForm({ note: s.name }); };
-    confirmDelete('Ketuk lagi untuk menghapus', 'Coretan dihapus. Tanggalnya kosong lagi.', async () => {
-      await ask(db.from('stays').delete().eq('id', s.id));
-      await loadStays();
-    });
+    $('edit').onclick = () => bookForm(row || { check_in: b.start, check_out: b.end, source: b.source });
   }
 
-  function stayForm(s) {
-    let count = nights(s.check_in, s.check_out);
-    openSheet(s.id ? 'Ubah coretan' : 'Coret tanggal', `
+  /* ==== Keuangan ==== */
+
+  // Seperti catatan pemilik selama ini: satu tamu dihitung di bulan datangnya
+  const inMonth = (iso, month) => iso.slice(0, 7) === month.slice(0, 7);
+  const sum = (rows) => rows.reduce((total, r) => total + (r.amount || 0), 0);
+  const range = (a, b) => `${Number(a.slice(8))}-${Number(b.slice(8))}, ${nights(a, b)} malam`; // cara tulis pemilik: 22-27
+  const nightCount = (rows) => rows.reduce((total, r) => total + nights(r.check_in, r.check_out), 0);
+  const owed = (r) => (r.paid ? 0 : Math.max(0, (r.amount || 0) - (r.dp || 0)));
+  const status = (r) => (r.paid ? 'Lunas' : r.dp ? `DP ${rupiah(r.dp)}, kurang ${rupiah(owed(r))}` : 'Belum lunas');
+
+  function renderMoney() {
+    const month = state.monMonth;
+    const rows = state.book.filter((r) => inMonth(r.check_in, month));
+    const total = sum(rows);
+    const unpaid = rows.reduce((n, r) => n + owed(r), 0);
+    $('monName').textContent = monthYear(month);
+    $('monPrev').disabled = month <= firstMonth();
+    $('monNext').disabled = month >= addMonths(today, 24);
+
+    const bySource = Object.keys(SOURCES).map((key) => [key, rows.filter((r) => r.source === key)]).filter(([, list]) => list.length)
+      .sort((a, b) => sum(b[1]) - sum(a[1]));
+    $('total').innerHTML = `
+      <p class="amount">${rupiah(total)}</p>
+      <p class="hint">${rows.length ? `${rows.length} tamu, ${nightCount(rows)} malam` : 'Belum ada catatan di bulan ini.'}</p>
+      ${unpaid ? `<p class="unpaid">Belum lunas ${rupiah(unpaid)}</p>` : ''}
+      ${bySource.length ? `<ul class="split">${bySource.map(([key, list]) => `<li><p class="line"><span>${SOURCES[key]}, ${nightCount(list)} malam</span><b>${rupiah(sum(list))}</b></p>
+        <div class="meter ${key}"><i style="width:${total ? (sum(list) / total) * 100 : 0}%"></i></div></li>`).join('')}</ul>` : ''}`;
+
+    const rest = blocks().filter((b) => !b.row && inMonth(b.start, month));
+    $('unrecorded').innerHTML = rest.length ? `<h2 class="listhead">Belum dicatat</h2>
+      ${rest.map((b) => `<button type="button" class="row todo ${b.source}" data-block="${b.start}">
+        <span class="date"><b>${Number(b.start.slice(8))}</b><small>${monthShort(b.start)}</small></span>
+        <span><strong>${SOURCES[b.source]}</strong><span class="sub">${range(b.start, b.end)}</span></span>
+        <span class="end">Isi harga</span></button>`).join('')}` : '';
+
+    $('moneyList').innerHTML = rows.length ? `<h2 class="listhead">Catatan ${monthShort(month)}</h2>` + rows.map((r) => `<button type="button" class="row ${r.source}" data-row="${r.id}">
+      <span class="date"><b>${Number(r.check_in.slice(8))}</b><small>${monthShort(r.check_in)}</small></span>
+      <span><strong>${esc(r.name || SOURCES[r.source])}</strong><span class="sub">${r.name ? SOURCES[r.source] + ', ' : ''}${range(r.check_in, r.check_out)}</span></span>
+      <span class="end">${r.amount === null ? 'Isi harga' : rupiah(r.amount)}<small class="${r.paid ? 'paid' : 'due'}">${r.paid ? 'Lunas' : r.dp ? `Kurang ${rupiah(owed(r))}` : 'Belum lunas'}</small></span></button>`).join('') : '';
+
+    const year = month.slice(0, 4);
+    const inYear = state.book.filter((r) => r.check_in.slice(0, 4) === year);
+    const months = Array.from({ length: 12 }, (_, i) => {
+      const first = addMonths(`${year}-01-01`, i);
+      const list = inYear.filter((r) => inMonth(r.check_in, first));
+      return [first, sum(list), nightCount(list)];
+    });
+    const most = Math.max(1, ...months.map(([, n]) => n));
+    $('year').innerHTML = `<h2>Sepanjang ${year}</h2><p class="hint">Total ${rupiah(sum(inYear))} dari ${nightCount(inYear)} malam. Ketuk bulan untuk melihat isinya.</p>
+      <div class="months">${months.map(([first, n, count]) => `<button type="button" data-month="${first}"${first === month ? ' aria-current="true"' : ''}>
+        <span>${monthShort(first)}</span><span class="meter"><i style="width:${(n / most) * 100}%"></i></span>
+        <span class="num zero">${count ? count + ' mlm' : ''}</span><span class="num${n ? '' : ' zero'}">${n ? rupiah(n) : 'belum ada'}</span></button>`).join('')}</div>`;
+  }
+
+  const dots = (n) => (n === null || n === undefined ? '' : Number(n).toLocaleString('id-ID'));
+  const plain = (input) => { const digits = input.value.replace(/\D/g, ''); return digits ? Number(digits) : null; };
+
+  function bookForm(r) {
+    let count = nights(r.check_in, r.check_out);
+    openSheet(r.id ? 'Ubah catatan' : 'Catat tamu', `
       <form id="form">
-        <label for="in">Mulai tanggal</label>
-        <input id="in" type="date" value="${s.check_in}" required />
+        <label for="amount">Harga total</label>
+        <div class="money"><span aria-hidden="true">Rp</span><input id="amount" inputmode="numeric" autocomplete="off" maxlength="14" value="${dots(r.amount)}" /></div>
+        <label class="check"><input type="checkbox" id="paid"${r.paid ? ' checked' : ''} /><span>Sudah lunas</span></label>
+        <div id="dpBox"><label for="dp">DP yang sudah masuk <small>(kosongkan kalau tidak ada)</small></label>
+          <div class="with"><input id="dp" inputmode="numeric" autocomplete="off" maxlength="14" value="${dots(r.dp)}" /><button type="button" class="btn" id="half">50%</button></div></div>
+        <fieldset><legend>Dari mana</legend><div class="chips">${Object.entries(SOURCES).map(([key, name]) =>
+          `<label><input type="radio" name="source" value="${key}"${key === r.source ? ' checked' : ''} /><span>${name}</span></label>`).join('')}</div></fieldset>
+        <label for="in">Datang tanggal</label>
+        <input id="in" type="date" value="${r.check_in}" required />
         <p class="label" id="nightsLabel">Berapa malam</p>
         <div class="stepper" role="group" aria-labelledby="nightsLabel">
           <button type="button" id="less" aria-label="Kurangi satu malam">−</button>
           <output id="count"></output>
           <button type="button" id="more" aria-label="Tambah satu malam">+</button>
+          <span id="leave" role="status"></span>
         </div>
-        <p class="sum" id="sum" role="status"></p>
-        <label for="name">Nama tamu atau alasan <small>(boleh kosong)</small></label>
-        <input id="name" maxlength="80" autocomplete="off" value="${esc(s.name)}" />
-        <p class="hint">Misalnya "Bu Rina" atau "Perbaikan AC".</p>
+        <label for="name">Nama tamu <small>(boleh kosong)</small></label>
+        <input id="name" maxlength="80" autocomplete="off" value="${esc(r.name)}" />
         <label for="note">Catatan <small>(boleh kosong)</small></label>
-        <textarea id="note" maxlength="500">${esc(s.note)}</textarea>
-        <p class="hint">Hanya kamu yang bisa melihat nama dan catatan. Di website, tamu hanya melihat tanggalnya tercoret.</p>
+        <textarea id="note" maxlength="300">${esc(r.note)}</textarea>
+        <p class="hint">Misalnya "extra bed 3" atau "late check-out 450.000".</p>
         <p class="err" id="formErr" role="alert" hidden></p>
-        <div class="actions"><button class="btn main" type="submit">Simpan</button></div>
+        <div class="actions"><button class="btn main" type="submit">Simpan</button>
+        ${r.id ? '<button type="button" class="btn danger" id="del">Hapus catatan</button>' : ''}</div>
       </form>`);
 
-    const read = () => ({ check_in: $('in').value, check_out: $('in').value && addDays($('in').value, count) });
     const update = () => {
-      const { check_in, check_out } = read();
       $('count').textContent = `${count} malam`;
       $('less').disabled = count <= 1;
-      if (!check_in) { $('sum').textContent = 'Pilih tanggal mulainya dulu.'; return; }
-      const shut = Object.keys(SITES).filter((site) => {
-        for (let d = check_in; d < check_out; d = addDays(d, 1)) if (feedAt(site, d)) return true;
-        return false;
-      });
-      $('sum').innerHTML = `Pulang <b>${longDay(check_out)}</b>. Malam itu sudah bisa untuk tamu lain.`
-        + (shut.length ? `<br>Sebagian tanggal ini sudah tertutup di ${siteNames(shut)}. Simpan hanya kalau memang kamu yang menutupnya.` : '');
+      $('leave').textContent = $('in').value ? `Pulang ${shortDay(addDays($('in').value, count))}` : '';
+      $('dpBox').hidden = $('paid').checked && !plain($('dp'));
     };
+    for (const id of ['amount', 'dp']) { // 1500000 ditulis 1.500.000 sambil mengetik
+      $(id).oninput = () => { $(id).value = dots(($(id).value.replace(/\D/g, '').slice(0, 10)) || null); };
+    }
+    $('half').onclick = () => { $('dp').value = dots(plain($('amount')) && Math.round(plain($('amount')) / 2)); };
+    $('paid').onchange = update;
     $('in').onchange = update;
     $('less').onclick = () => { count--; update(); };
     $('more').onclick = () => { count = Math.min(count + 1, 365); update(); };
     update();
 
-    onSave(async () => {
-      const row = { ...read(), name: $('name').value.trim(), note: $('note').value.trim() };
-      const guest = airbnbGuestIn(row.check_in, row.check_out);
-      if (guest) throw new Error(`Sudah ada tamu Airbnb dari ${shortDay(guest.start)} sampai ${shortDay(guest.end)}. Pilih tanggal lain.`);
-      const saved = await ask(s.id
-        ? db.from('stays').update(row).eq('id', s.id).select().single()
-        : db.from('stays').insert(row).select().single());
-      await loadStays();
-      state.calMonth = row.check_in.slice(0, 7) + '-01';
-      render();
-      toast('Tersimpan. Muncul di website paling lama 20 menit.');
-      if (openOn(saved).length) stayDetail(saved); else sheet.close();
-    });
-  }
-
-  /* ==== Uang masuk ==== */
-
-  const sum = (rows) => rows.reduce((total, r) => total + Number(r.amount), 0);
-
-  async function showMoney() {
-    const year = state.monMonth.slice(0, 4);
-    if (state.incomeYear !== year) {
-      state.income = [];
-      state.incomeYear = null;
-      renderMoney();
-      try { await loadIncome(year); } catch (err) {
-        $('total').innerHTML = `<p class="notice">${esc(err.message)}</p>`;
-        return;
-      }
-    }
-    renderMoney();
-  }
-
-  function renderMoney() {
-    const month = state.monMonth;
-    const ready = state.incomeYear === month.slice(0, 4);
-    const rows = state.income.filter((r) => r.paid_on.slice(0, 7) === month.slice(0, 7));
-    const total = sum(rows);
-    $('monName').textContent = monthYear(month);
-    $('monNext').disabled = month >= addMonths(today, 12);
-    $('monPrev').disabled = month <= '2020-01-01';
-
-    const bySource = Object.keys(PAYERS)
-      .map((key) => [key, sum(rows.filter((r) => r.source === key))])
-      .filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
-    $('total').innerHTML = !ready ? '<p class="empty">Mengambil catatan.</p>' : `
-      <p class="amount">${rupiah(total)}</p>
-      <p class="hint">${rows.length ? `dari ${rows.length} catatan di bulan ini` : 'Belum ada uang masuk yang dicatat di bulan ini.'}</p>
-      ${bySource.length ? `<ul class="split">${bySource.map(([key, n]) => `<li><p class="line"><span>${PAYERS[key]}</span><b>${rupiah(n)}</b></p>
-        <div class="meter ${key}"><i style="width:${(n / total) * 100}%"></i></div></li>`).join('')}</ul>` : ''}`;
-
-    $('moneyList').innerHTML = rows.map((r) => `<button type="button" class="row ${r.source}" data-money="${r.id}">
-      <span class="date"><b>${Number(r.paid_on.slice(8))}</b><small>${monthShort(r.paid_on)}</small></span>
-      <span><strong>${esc(r.note || PAYERS[r.source])}</strong>${r.note ? `<span class="sub">${PAYERS[r.source]}</span>` : ''}</span>
-      <span class="end">${rupiah(r.amount)}</span></button>`).join('');
-
-    const year = month.slice(0, 4);
-    const months = Array.from({ length: 12 }, (_, i) => {
-      const first = addMonths(`${year}-01-01`, i);
-      return [first, sum(state.income.filter((r) => r.paid_on.slice(0, 7) === first.slice(0, 7)))];
-    });
-    const most = Math.max(1, ...months.map(([, n]) => n));
-    $('year').hidden = !ready;
-    $('year').innerHTML = `<h2>Sepanjang ${year}</h2><p class="hint">Total ${rupiah(sum(state.income))}. Ketuk bulan untuk melihat isinya.</p>
-      <div class="months">${months.map(([first, n]) => `<button type="button" data-month="${first}"${first === month ? ' aria-current="true"' : ''}>
-        <span>${monthShort(first)}</span><span class="meter"><i style="width:${(n / most) * 100}%"></i></span>
-        <span class="num${n ? '' : ' zero'}">${n ? rupiah(n) : 'belum ada'}</span></button>`).join('')}</div>`;
-  }
-
-  function moneyForm(r = {}) {
-    const inMonth = state.monMonth.slice(0, 7) === today.slice(0, 7);
-    const source = r.source || 'whatsapp';
-    openSheet(r.id ? 'Ubah catatan uang' : 'Catat uang masuk', `
-      <form id="form">
-        <label for="amount">Jumlah</label>
-        <div class="money"><span aria-hidden="true">Rp</span><input id="amount" inputmode="numeric" autocomplete="off" maxlength="14" required value="${r.amount ? Number(r.amount).toLocaleString('id-ID') : ''}" /></div>
-        <fieldset><legend>Dari mana</legend><div class="chips">${Object.entries(PAYERS).map(([key, name]) =>
-          `<label><input type="radio" name="source" value="${key}"${key === source ? ' checked' : ''} /><span>${name}</span></label>`).join('')}</div></fieldset>
-        <label for="paidOn">Tanggal uang masuk</label>
-        <input id="paidOn" type="date" required value="${r.paid_on || (inMonth ? today : state.monMonth)}" />
-        <label for="moneyNote">Catatan <small>(boleh kosong)</small></label>
-        <input id="moneyNote" maxlength="200" autocomplete="off" value="${esc(r.note)}" />
-        <p class="hint">Misalnya "Bu Rina, DP" atau "Bu Rina, pelunasan".</p>
-        <p class="err" id="formErr" role="alert" hidden></p>
-        <div class="actions"><button class="btn main" type="submit">Simpan</button>
-        ${r.id ? '<button type="button" class="btn danger" id="del">Hapus catatan</button>' : ''}</div>
-      </form>`);
-    const amount = $('amount');
-    amount.oninput = () => { // 1500000 ditulis 1.500.000 sambil mengetik
-      const digits = amount.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 10);
-      amount.value = digits ? Number(digits).toLocaleString('id-ID') : '';
-    };
     if (r.id) confirmDelete('Ketuk lagi untuk menghapus', 'Catatan dihapus.', async () => {
-      await ask(db.from('income').delete().eq('id', r.id));
-      await loadIncome(state.monMonth.slice(0, 4));
+      await ask(db.from('bookings').delete().eq('id', r.id));
+      await loadBook();
     });
     onSave(async () => {
       const row = {
-        amount: Number(amount.value.replace(/\D/g, '')),
-        source: sheet.querySelector('[name=source]:checked').value,
-        paid_on: $('paidOn').value,
-        note: $('moneyNote').value.trim()
+        check_in: $('in').value,
+        check_out: addDays($('in').value, count),
+        source: sheet.querySelector('[name=source]:checked')?.value,
+        amount: plain($('amount')),
+        dp: plain($('dp')),
+        paid: $('paid').checked,
+        name: $('name').value.trim(),
+        note: $('note').value.trim()
       };
-      if (!row.amount) throw new Error('Isi jumlah uangnya dulu.');
-      await ask(r.id ? db.from('income').update(row).eq('id', r.id) : db.from('income').insert(row));
-      state.monMonth = row.paid_on.slice(0, 7) + '-01';
-      await loadIncome(row.paid_on.slice(0, 4));
+      if (!row.source) throw new Error('Pilih dulu tamunya dari mana.');
+      if (row.dp && row.dp > (row.amount || 0)) throw new Error('DP lebih besar dari harga total. Cek lagi angkanya.');
+      await ask(r.id ? db.from('bookings').update(row).eq('id', r.id) : db.from('bookings').insert(row));
+      await loadBook();
+      if (state.view === 'money') state.monMonth = row.check_in.slice(0, 7) + '-01';
       render();
       sheet.close();
-      toast('Uang masuk tercatat.');
+      toast('Tersimpan.');
     });
   }
 
@@ -543,14 +494,14 @@
   /* ==== Tampilan ==== */
 
   function render() {
-    if (state.view === 'calendar') renderCalendar(); else showMoney();
+    if (state.view === 'calendar') renderCalendar(); else renderMoney();
   }
 
   function setView(view) {
     state.view = view;
     $('viewCalendar').hidden = view !== 'calendar';
     $('viewMoney').hidden = view !== 'money';
-    $('title').textContent = view === 'calendar' ? 'Kalender' : 'Uang masuk';
+    $('title').textContent = view === 'calendar' ? 'Kalender' : 'Keuangan';
     document.querySelectorAll('nav [data-view]').forEach((b) => {
       if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -567,9 +518,14 @@
     if (button) openDay(button.dataset.day);
   });
   $('viewMoney').addEventListener('click', (e) => {
-    const row = e.target.closest('[data-money]');
+    const row = e.target.closest('[data-row]');
+    const block = e.target.closest('[data-block]');
     const month = e.target.closest('[data-month]');
-    if (row) moneyForm(state.income.find((r) => r.id === Number(row.dataset.money)));
+    if (row) bookForm(state.book.find((r) => r.id === Number(row.dataset.row)));
+    if (block) {
+      const b = blockAt(block.dataset.block);
+      bookForm({ check_in: b.start, check_out: b.end, source: b.source });
+    }
     if (month) { state.monMonth = month.dataset.month; render(); window.scrollTo(0, 0); }
   });
   const step = (id, key, n) => $(id).addEventListener('click', () => { state[key] = addMonths(state[key], n); render(); });
@@ -577,7 +533,10 @@
   step('calNext', 'calMonth', 1);
   step('monPrev', 'monMonth', -1);
   step('monNext', 'monMonth', 1);
-  $('addMoney').addEventListener('click', () => moneyForm());
+  $('addMoney').addEventListener('click', () => {
+    const start = inMonth(today, state.monMonth) ? today : state.monMonth;
+    bookForm({ check_in: start, check_out: addDays(start, 1), source: 'offline' });
+  });
   sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
 
   // Dibuka lagi setelah lama di latar belakang: ambil data terbaru
