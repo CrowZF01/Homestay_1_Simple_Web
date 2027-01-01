@@ -2,7 +2,9 @@
 
 Website for Acrolia Homestay, a family house for 6 to 8 guests in Yogyakarta, one minute on foot from Malioboro. Guests can look around, check free dates, and book by WhatsApp, Booking.com, or Airbnb. The owner gets a private guest book.
 
-![Home page](screenshots/home.jpg)
+**[Visit the site](https://acrolia-homestay.vercel.app)**
+
+![Home page](screenshots/home.webp)
 
 ## For guests
 
@@ -10,19 +12,19 @@ Website for Acrolia Homestay, a family house for 6 to 8 guests in Yogyakarta, on
 
 | Room by room | Gallery |
 |---|---|
-| ![Room switcher](screenshots/rooms.jpg) | ![Gallery](screenshots/gallery.jpg) |
+| ![Room switcher](screenshots/rooms.webp) | ![Gallery](screenshots/gallery.webp) |
 
-**Check free dates.** The calendar combines booked dates from Booking.com, Airbnb, and the owner's records. It only shows dates; booking happens on WhatsApp, Booking.com, or Airbnb. If a calendar can't be read, the page says so and never shows those dates as free.
+**Check free dates.** The calendar combines booked dates from Booking.com and Airbnb. It only shows dates; booking happens on WhatsApp, Booking.com, or Airbnb. If a calendar can't be read, the page says so and never shows those dates as free.
 
-![Availability calendar](screenshots/availability.jpg)
+![Availability calendar](screenshots/availability.webp)
 
 **Read reviews.** Guest reviews from Google, Airbnb, and Booking.com, each with a link to the source.
 
 **Works on phones.**
 
 <p>
-  <img src="screenshots/mobile-home.jpg" width="280" alt="Home page on a phone">
-  <img src="screenshots/mobile-availability.jpg" width="280" alt="Availability calendar on a phone">
+  <img src="screenshots/mobile-home.webp" width="280" alt="Home page on a phone">
+  <img src="screenshots/mobile-availability.webp" width="280" alt="Availability calendar on a phone">
 </p>
 
 ## For the owner
@@ -34,8 +36,8 @@ The page at `/admin` is made for phones, is in Indonesian, and needs a login.
 - It warns the owner when a recorded stay can still be booked by someone else.
 
 <p>
-  <img src="screenshots/owner-calendar.jpg" width="280" alt="Owner's calendar">
-  <img src="screenshots/owner-finances.jpg" width="280" alt="Owner's finances">
+  <img src="screenshots/owner-calendar.webp" width="280" alt="Owner's calendar">
+  <img src="screenshots/owner-finances.webp" width="280" alt="Owner's finances">
 </p>
 
 *Dates, guests, and prices in these screenshots are samples.*
@@ -94,7 +96,7 @@ The result is cached for about 15 minutes. Each platform refreshes on its own sc
 2. Supabase > **SQL Editor**: paste [`supabase/owner.sql`](supabase/owner.sql), change the email near the bottom to the owner's, and run it. If that file changes later, run it again. The email step is skipped once an owner exists.
 3. Open `/admin` on the live site and log in.
 
-Only accounts in the `owners` table can read or change the guest book. The public website only receives the taken dates. To reset a password, use Supabase > Authentication > Users.
+Only accounts in the `owners` table can read or change the guest book. The public calendar doesn't use it. To reset a password, use Supabase > Authentication > Users.
 
 </details>
 

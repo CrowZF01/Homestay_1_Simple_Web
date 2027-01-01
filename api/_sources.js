@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Sumber tanggal terisi: kalender Booking.com dan Airbnb (iCal), dan tanggal
-   di catatan pemilik di /admin (Supabase).
+   Sumber tanggal terisi: kalender Booking.com dan Airbnb (iCal).
+   Supabase di sini hanya untuk mengecek login pemilik di /admin.
 
    Link .ics bersifat rahasia dan disimpan di Vercel > Settings > Environment Variables:
      ICAL_BOOKING    link ekspor dari Booking.com
@@ -51,15 +51,4 @@ function callDatabase(fn, token) {
   });
 }
 
-/** Tanggal di catatan pemilik: [{ start, end }], tanpa nama dan harga. */
-async function readOwnerDates() {
-  const res = await callDatabase('booked_dates');
-  if (res.status === 404 && (await res.json().catch(() => ({}))).code === 'PGRST202') {
-    console.warn('Availability: supabase/owner.sql belum dijalankan, tanggal dari /admin dilewati.');
-    return [];
-  }
-  if (!res.ok) throw new Error(`Supabase: HTTP ${res.status}`);
-  return (await res.json()).map((s) => ({ start: s.check_in, end: s.check_out }));
-}
-
-module.exports = { CALENDARS, calendarLink, readCalendar, readOwnerDates, callDatabase };
+module.exports = { CALENDARS, calendarLink, readCalendar, callDatabase };

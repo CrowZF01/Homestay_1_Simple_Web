@@ -103,7 +103,6 @@ test.before(async () => {
 test.after(() => server.close());
 
 test.beforeEach(() => {
-  database['/rest/v1/rpc/booked_dates'] = () => [200, []];
   database['/rest/v1/rpc/is_owner'] = (req) => {
     const token = req.headers.authorization;
     return token === 'Bearer pemilik' ? [200, true] : token === 'Bearer orang-lain' ? [200, false] : [401, { code: 'PGRST301' }];
@@ -125,14 +124,13 @@ async function call(env, { method = 'GET', to = handler, token } = {}) {
   return out;
 }
 
-test('endpoint menggabungkan kalender dan catatan pemilik, dan hanya membalas tanggal', async () => {
+test('endpoint menggabungkan Booking.com dan Airbnb, dan hanya membalas tanggal', async () => {
   const ev = (a, b, extra = []) => cal([`DTSTART;VALUE=DATE:${compact(future(a))}`, `DTEND;VALUE=DATE:${compact(future(b))}`, ...extra]);
   feeds['/b.ics'] = ev(10, 12);
   feeds['/a.ics'] = ev(12, 14, ['DESCRIPTION:Phone Number (Last 4 Digits): 9876']);
-  database['/rest/v1/rpc/booked_dates'] = () => [200, [{ check_in: future(30), check_out: future(32) }]];
   const r = await call({ ICAL_BOOKING: base + '/b.ics', ICAL_AIRBNB: base + '/a.ics' });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.booked, [{ start: future(10), end: future(14) }, { start: future(30), end: future(32) }]);
+  assert.deepEqual(r.body.booked, [{ start: future(10), end: future(14) }]);
   assert.deepEqual(Object.keys(r.body).sort(), ['booked', 'until', 'updatedAt']);
   assert.doesNotMatch(JSON.stringify(r.body), /9876|127\.0\.0\.1/);
   assert.match(r.headers['cache-control'], /s-maxage=900/);
@@ -159,14 +157,14 @@ test('belum diatur = 503, metode lain = 405', async () => {
   assert.equal((await call({}, { method: 'POST' })).status, 405);
 });
 
-test('catatan pemilik tidak terbaca = error, bukan dianggap kosong', async () => {
+test('catatan pemilik di /admin tidak memengaruhi kalender website', async () => {
   feeds['/a.ics'] = feeds['/b.ics'] = cal();
-  const env = { ICAL_BOOKING: base + '/b.ics', ICAL_AIRBNB: base + '/a.ics' };
-  database['/rest/v1/rpc/booked_dates'] = () => [500, {}];
-  assert.equal((await call(env)).status, 502);
-  // Database belum disiapkan sama sekali: kalender tetap jalan
-  database['/rest/v1/rpc/booked_dates'] = () => [404, { code: 'PGRST202' }];
-  assert.equal((await call(env)).status, 200);
+  let asked = 0;
+  database['/rest/v1/rpc/booked_dates'] = () => { asked++; return [200, [{ check_in: future(30), check_out: future(32) }]]; };
+  const r = await call({ ICAL_BOOKING: base + '/b.ics', ICAL_AIRBNB: base + '/a.ics' });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.booked, []);
+  assert.equal(asked, 0);
 });
 
 test('kalender pemilik hanya untuk pemilik yang login', async () => {
