@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const MAX_TILT = 7; // degrees
   const MAX_SHADOW_SHIFT = 18; // px
 
-  document.querySelectorAll('.photo-frame').forEach((frame) => {
+  document.querySelectorAll('.photo-frame:not(.tour-frame)').forEach((frame) => {
     let frameRequest = null;
 
     function reset() {

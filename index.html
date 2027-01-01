@@ -16,6 +16,7 @@
     />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/tour.css" />
     <link rel="stylesheet" href="css/availability.css" />
   </head>
 
@@ -166,6 +167,43 @@
               </ul>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- House tour -->
+      <section class="section tour" id="tour">
+        <div class="container">
+          <div class="section-head">
+            <div class="reveal">
+              <span class="eyebrow">House tour</span>
+              <h2 class="section-title">Walk through the house.</h2>
+            </div>
+            <p class="lead reveal delay-1">Start on the street, then tap where you want to go.</p>
+          </div>
+
+          <div class="tour-player reveal delay-1" id="tourPlayer">
+            <div class="photo-frame tour-frame">
+              <div class="tour-stage">
+                <picture>
+                  <source media="(max-width: 600px)" srcset="assets/tour/phone/jalan.webp" />
+                  <img id="tourPhoto" src="assets/tour/jalan.webp" alt="Acrolia Homestay seen from the street" loading="lazy" decoding="async" draggable="false" />
+                </picture>
+                <video id="tourVideo" muted playsinline preload="none" aria-hidden="true"></video>
+                <div class="tour-cover" id="tourCover">
+                  <button type="button" class="btn btn-primary" id="tourStart">
+                    <svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M0 0l12 7-12 7z" /></svg>
+                    Start the tour
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="tour-points" id="tourPoints"></div>
+            <div class="tour-bar">
+              <span class="tour-name" id="tourName" aria-live="polite">Street view</span>
+              <label class="tour-jump"><span class="tour-jump-label">Jump to</span> <select id="tourJump"></select></label>
+            </div>
+          </div>
+          <p class="tour-note">Tour images were tidied and animated with AI from real photos and video of the house.</p>
         </div>
       </section>
 
@@ -463,6 +501,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="connection/supabase.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/tour.js"></script>
     <script src="js/availability.js"></script>
     <script src="js/tilt.js"></script>
   </body>
